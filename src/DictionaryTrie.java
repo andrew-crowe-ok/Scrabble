@@ -2,11 +2,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class Trie {
+public class DictionaryTrie {
 
     private final TrieNode root;
 
-    public Trie() {
+    public DictionaryTrie() {
         root = new TrieNode();
     }
 

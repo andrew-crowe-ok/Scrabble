@@ -1,1 +1,2 @@
-public record Coordinate(int x, int y, int boardSize) {}
+public record Coordinate(int x, int y, int boardSize) {
+}

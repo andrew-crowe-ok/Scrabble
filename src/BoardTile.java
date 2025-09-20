@@ -1,28 +1,32 @@
 public class BoardTile {
 
-    boolean edgeTile;
-    boolean playableTile;
+    private boolean edgeTile;
+    private boolean playableTile;
+    private boolean emptyTile;
 
-    Character letter = null;
+    private Character letter = null;
 
     private int wordMult = 1;
     private int letterMult = 1;
     private int scoreValue = 1;
 
-    BoardTile up;
-    BoardTile down;
-    BoardTile left;
-    BoardTile right;
+    private BoardTile up;
+    private BoardTile down;
+    private BoardTile left;
+    private BoardTile right;
 
-    Coordinate position;
+    private final Coordinate coordinate;
 
-    BoardTile(int wM, int lM, Coordinate position) {
-
-        this.position = position;
+    BoardTile(int wordMult, int letterMult, Coordinate coordinate) {
+        this.wordMult = wordMult;
+        this.letterMult = letterMult;
+        this.scoreValue = letterMult * -1;  // needs work
+        this.coordinate = coordinate;
+        this.emptyTile = true;
         
-        int x = position.x();
-        int y = position.y();
-        int edge = position.boardSize();
+        int x = coordinate.x();
+        int y = coordinate.y();
+        int edge = coordinate.boardSize();
         
         if (x == 1) {
             edgeTile = true;
@@ -51,10 +55,11 @@ public class BoardTile {
 
     public void setCharacter(Character c) {
         letter = c;
+        emptyTile = false;
     }
 
-    public void setPlayableTile(boolean bool) {
-        playableTile = bool;
+    public void setPlayableTile() {
+        playableTile = true;
     }
 
     public boolean isEdgeTile() {
@@ -63,6 +68,18 @@ public class BoardTile {
 
     public boolean isPlayableTile() {
         return playableTile;
+    }
+
+    public boolean isEmptyTile() {
+        return emptyTile;
+    }
+
+    public Character getLetter() {
+        return letter;
+    }
+
+    public Coordinate getCoordinate() {
+        return coordinate;
     }
 
     public int getWordMult() {
@@ -75,5 +92,27 @@ public class BoardTile {
 
     public int getScoreValue() {
         return scoreValue;
+    }
+
+    public void printTile() {
+
+        if (!emptyTile) {
+            System.out.printf(" %c ", letter);
+        }
+        else if (wordMult > 1) {
+            System.out.printf("%d. ", wordMult);
+        }
+        else if (letterMult > 1) {
+            System.out.printf(".%d ", letterMult);
+        }
+        else {
+            System.out.print(".. ");
+        }
+    }
+
+    // for debug
+    public void printCoordinate() {
+        String coordinate = " (" + this.coordinate.x() + "," + this.coordinate.y() + ") ";
+        System.out.printf("%10s", coordinate);
     }
 }
