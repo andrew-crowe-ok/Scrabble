@@ -1,32 +1,37 @@
+import javafx.util.Pair;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public class WordGraph {
-    //BoardTile vertex;
+
     private final WordGraphNode root;
     private static final Map<Coordinate, WordGraphNode>
             vertices = new HashMap<>();
 
     WordGraph(BoardTile center) {
         this.root = new WordGraphNode(center.getCoordinate());
-        //vertex = center;
     }
 
     public void insert(Word word) {
 
-        WordGraphNode vertex;
-        Coordinate start = word.getBegin();
-        //Coordinate end = word.getEnd();
         Coordinate xy;
-        int boardSize = start.boardSize();
+        Coordinate start = word.getBegin();
+        WordGraphNode vertex;
+        int startX = start.x();
+        int startY = start.y();
+        boolean vertical = word.getOrientation() == Word.Orientation.VERTICAL;
 
         for (int i = 0; i < word.getLength(); i ++) {
 
-            if (word.getOrientation() == Word.Orientation.VERTICAL) {
-                xy = new Coordinate(start.x(), start.y() - i, boardSize);
-            }
-            else {
-                xy = new Coordinate(start.x() + i, start.y(), boardSize);
+            if (vertical) {
+                Pair<Integer, Integer> vertCoord =
+                        new Pair<>(startX, startY - i);
+                xy = Board.getCoordinate(vertCoord);
+            } else {
+                Pair<Integer,Integer> horizCoord =
+                        new Pair<>(startX + i, startY);
+                xy = Board.getCoordinate(horizCoord);
             }
 
             if (!vertices.containsKey(xy)) {
@@ -50,6 +55,9 @@ public class WordGraph {
         }
     }
 
+    public void readBoard() {
+    }
+
     public static boolean hasNodeAt(Coordinate coordinate) {
         return vertices.containsKey(coordinate);
     }
@@ -61,11 +69,11 @@ public class WordGraph {
     public void setAllAdjacents() {
         for (int i = 0; i < Board.getDimension(); i++) {
             for (int j = 0; j < Board.getDimension(); j++) {
-                Coordinate coordinate =
-                    new Coordinate(i + 1, j + 1, Board.getDimension());
 
-                if (WordGraph.hasNodeAt(coordinate)) {
-                    WordGraph.getNodeAt(coordinate).setAdjacents();
+                Pair<Integer,Integer> xy = new Pair<>(i + 1, j + 1);
+
+                if (WordGraph.hasNodeAt(Board.getCoordinate(xy))) {
+                    WordGraph.getNodeAt(Board.getCoordinate(xy)).setAdjacents();
                 }
             }
         }

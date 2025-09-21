@@ -1,2 +1,49 @@
-public record Coordinate(int x, int y, int boardSize) {
+import java.util.Objects;
+
+public final class Coordinate {
+    private final int x;
+    private final int y;
+    private final int boardSize;
+
+    public Coordinate(int x, int y, int boardSize) {
+        this.x = x;
+        this.y = y;
+        this.boardSize = boardSize;
+    }
+
+    public int x() {
+        return x;
+    }
+
+    public int y() {
+        return y;
+    }
+
+    public int boardSize() {
+        return boardSize;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (Coordinate) obj;
+        return this.x == that.x &&
+                this.y == that.y &&
+                this.boardSize == that.boardSize;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y, boardSize);
+    }
+
+    @Override
+    public String toString() {
+        return "Coordinate[" +
+                "x=" + x + ", " +
+                "y=" + y + ", " +
+                "boardSize=" + boardSize + ']';
+    }
+
 }

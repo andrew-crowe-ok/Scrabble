@@ -1,3 +1,7 @@
+import javafx.util.Pair;
+
+import java.awt.image.ColorConvertOp;
+
 public class BoardTile {
 
     private boolean edgeTile;
@@ -15,6 +19,9 @@ public class BoardTile {
     private BoardTile left;
     private BoardTile right;
 
+    private final int x;
+    private final int y;
+
     private final Coordinate coordinate;
 
     BoardTile(int wordMult, int letterMult, Coordinate coordinate) {
@@ -24,8 +31,8 @@ public class BoardTile {
         this.coordinate = coordinate;
         this.emptyTile = true;
         
-        int x = coordinate.x();
-        int y = coordinate.y();
+        x = coordinate.x();
+        y = coordinate.y();
         int edge = coordinate.boardSize();
         
         if (x == 1) {
@@ -51,6 +58,53 @@ public class BoardTile {
             playableTile = false;
             up = null;
         }
+    }
+
+    public void setAdjacents() {
+        if (edgeTile) {
+            if (left == null) {
+                if (down ==  null) {
+
+                }
+                else if (up == null) {
+
+                }
+            }
+            else if (right == null) {
+                if (down == null) {
+
+                }
+                if (up == null) {
+
+                }
+            }
+            else if (down == null) {
+
+            }
+            else if (up == null) {
+
+            }
+        }
+    }
+
+    private void setUp() {
+        Coordinate upCoord = Board.getCoordinate(new Pair<>(x, y + 1));
+        up = Board.boardTileAt(upCoord);
+    }
+
+    private void setRight() {
+        Coordinate rightCoord = Board.getCoordinate(new Pair<>(x + 1, y));
+        right = Board.boardTileAt(rightCoord);
+    }
+
+    private void setDown() {
+        Coordinate downCoord = Board.getCoordinate(new Pair<>(x, y - 1));
+        down = Board.boardTileAt(downCoord);
+    }
+
+    private void setLeft() {
+        Coordinate leftCoord = Board.getCoordinate(new Pair<>(x - 1, y));
+        left = Board.boardTileAt(leftCoord);
     }
 
     public void setCharacter(Character c) {

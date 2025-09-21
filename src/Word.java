@@ -22,7 +22,7 @@ public class Word {
         }
     }
 
-    public String getWord() {
+    public String getString() {
         return Arrays.toString(word);
     }
 

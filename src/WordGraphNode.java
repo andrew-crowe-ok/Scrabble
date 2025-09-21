@@ -1,3 +1,5 @@
+import javafx.util.Pair;
+
 import java.util.ArrayList;
 
 public class WordGraphNode {
@@ -5,6 +7,7 @@ public class WordGraphNode {
     private boolean endOfWord;
     private boolean startOfWord;
     private Character letter;
+    private final BoardTile boardTile;
     private final Coordinate vertex;
 
     // Adjacents
@@ -16,18 +19,20 @@ public class WordGraphNode {
 
     public WordGraphNode(Coordinate vertex) {
         this.vertex = vertex;
+        this.boardTile = Board.boardTileAt(vertex);
     }
 
     public void setAdjacents() {
 
-        Coordinate upCoord = new Coordinate(
-                vertex.x(), vertex.y() + 1, vertex.boardSize());
-        Coordinate rightCoord = new Coordinate(
-                vertex.x() + 1, vertex.y(), vertex.boardSize());
-        Coordinate downCoord = new Coordinate(
-                vertex.x(), vertex.y() - 1, vertex.boardSize());
-        Coordinate leftCoord = new Coordinate(
-                vertex.x() - 1, vertex.y(), vertex.boardSize());
+
+        Coordinate upCoord =
+                Board.getCoordinate(new Pair<>(vertex.x(),vertex.y() + 1));
+        Coordinate rightCoord =
+                Board.getCoordinate(new Pair<>(vertex.x() + 1,vertex.y()));
+        Coordinate downCoord =
+                Board.getCoordinate(new Pair<>(vertex.x(),vertex.y() - 1));
+        Coordinate leftCoord =
+                Board.getCoordinate(new Pair<>(vertex.x() - 1,vertex.y()));
 
 
         if (WordGraph.hasNodeAt(upCoord)) {

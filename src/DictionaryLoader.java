@@ -1,16 +1,16 @@
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.List;
-import java.util.Objects;
 import java.util.Scanner;
 
 public class DictionaryLoader {
 
-    DictionaryLoader(String file) {
-        Scanner scanner = new Scanner(System.in);
+    DictionaryTrie dictionaryTrie;
 
-        DictionaryTrie dictionaryTrie = new DictionaryTrie();
+    DictionaryLoader(String file) {
+
+        Scanner scanner = new Scanner(System.in);
+        dictionaryTrie = new DictionaryTrie();
 
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
@@ -23,11 +23,11 @@ public class DictionaryLoader {
                 }
             }
             System.out.println("Successfully loaded "
-                    + wordCount + " words into the Trie.");
+                    + wordCount + " words from " + file + " into the Trie.\n");
         } catch (IOException e) {
             System.err.println(e.getMessage());
         }
-
+/*
         List<String> allWords = dictionaryTrie.getAllWords();
         for (String word : allWords) {
             System.out.println(word);
@@ -35,6 +35,8 @@ public class DictionaryLoader {
         System.out.println("\nTotal words printed: " + allWords.size());
 
         System.out.println();
+*/
+/*
         file = scanner.nextLine();
         while (!Objects.equals(file, "exit")) {
             if (dictionaryTrie.search(file.toUpperCase())) {
@@ -46,5 +48,11 @@ public class DictionaryLoader {
             System.out.println();
             file = scanner.nextLine();
         }
+
+ */
+    }
+
+    public boolean validWord(Word word) {
+        return dictionaryTrie.search(word.getString());
     }
 }
