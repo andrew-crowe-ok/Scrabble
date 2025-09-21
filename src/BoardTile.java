@@ -64,27 +64,63 @@ public class BoardTile {
         if (edgeTile) {
             if (left == null) {
                 if (down ==  null) {
-
+                    setUp();
                 }
                 else if (up == null) {
-
+                    setDown();
                 }
+                else {
+                    setUp();
+                    setDown();
+                }
+                setRight();
             }
             else if (right == null) {
                 if (down == null) {
-
+                    setUp();
                 }
-                if (up == null) {
-
+                else if (up == null) {
+                    setDown();
                 }
+                else {
+                    setUp();
+                    setDown();
+                }
+                setLeft();
             }
             else if (down == null) {
-
+                setUp();
+                setLeft();
+                setRight();
             }
             else if (up == null) {
-
+                setDown();
+                setLeft();
+                setRight();
             }
         }
+        else {
+            setUp();
+            setRight();
+            setDown();
+            setLeft();
+        }
+    }
+
+    public BoardTile getUp() {
+        return up;
+    }
+
+    public BoardTile getRight() {
+        return right;
+    }
+
+    public BoardTile getDown() {
+        return down;
+    }
+
+    public BoardTile getLeft() {
+        return left;
     }
 
     private void setUp() {

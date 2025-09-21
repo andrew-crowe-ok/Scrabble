@@ -24,7 +24,6 @@ public class WordGraphNode {
 
     public void setAdjacents() {
 
-
         Coordinate upCoord =
                 Board.getCoordinate(new Pair<>(vertex.x(),vertex.y() + 1));
         Coordinate rightCoord =
@@ -33,7 +32,6 @@ public class WordGraphNode {
                 Board.getCoordinate(new Pair<>(vertex.x(),vertex.y() - 1));
         Coordinate leftCoord =
                 Board.getCoordinate(new Pair<>(vertex.x() - 1,vertex.y()));
-
 
         if (WordGraph.hasNodeAt(upCoord)) {
             upAdj = WordGraph.getNodeAt(upCoord);

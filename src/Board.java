@@ -1,8 +1,11 @@
 import javafx.util.Pair;
 
+import javax.swing.*;
+import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.*;
+import java.util.List;
 import java.util.regex.Pattern;
 
 public class Board {
@@ -134,6 +137,106 @@ public class Board {
         centerTile = boardTileAt(getCoordinate(new Pair<>(center,center)));
         centerTile.setPlayableTile();
         wordGraph = new WordGraph(centerTile);
+    }
+
+    private void findVertWords() {
+        int x = 1;
+        int y = dimension;
+        BoardTile position = boardTileAt(getCoordinate(new Pair<>(x,y)));
+        Word word;
+
+        while (position != boardTileAt(getCoordinate
+                (new Pair<>(dimension, 1)))) {
+
+            if (!position.isEmptyTile()) {
+                word = constructWord(position, true);
+                position = boardTileAt(word.getEnd()).getDown();
+                y = position.getCoordinate().y();
+            }
+            else if (position.getDown() != null){
+                position = position.getDown();
+                y++;
+            }
+            else {
+                x++;
+                y = dimension;
+                position = boardTileAt(getCoordinate(new Pair<>(x,y)));
+            }
+        }
+    }
+
+    private void findHorizWords() {
+        int x = 1;
+        int y = 1;
+        BoardTile position = boardTileAt(getCoordinate(new Pair<>(x,y)));
+        Word word;
+
+        while (position != boardTileAt(getCoordinate
+                (new Pair<>(dimension, dimension)))) {
+
+            if (!position.isEmptyTile()) {
+                word = constructWord(position, false);
+                position = boardTileAt(word.getEnd()).getRight();
+                x = position.getCoordinate().x();
+            }
+            else {
+                position = position.getRight();
+                x++;
+            }
+            if (position == null) {
+                x = 1;
+                y++;
+                position = boardTileAt(getCoordinate(new Pair<>(x,y)));
+            }
+        }
+    }
+
+    private Word constructWord(BoardTile position, boolean vertical) {
+        ArrayList<Character> letters = new ArrayList<>();
+        Coordinate startCoord = position.getCoordinate();
+        Coordinate endCoord = position.getCoordinate();
+
+        while (!position.isEmptyTile()) {
+            letters.add(position.getLetter());
+            endCoord = position.getCoordinate();
+            if (updateNext(position, vertical) != null) {
+                position = updateNext(position, vertical);
+            }
+            else {
+                break;
+            }
+        }
+
+        Word word = new Word(letters.toArray
+                (new Character[0]), startCoord, endCoord);
+        if (letters.size() < 2 || !TEST.dict.validWord(word)) {
+            return word;
+        }
+
+        wordGraph.insert(word);
+        return word;
+    }
+
+    private BoardTile updateNext(BoardTile position, boolean vertical) {
+        BoardTile next;
+
+        if (vertical) {
+            next = position.getDown();
+        }
+        else {
+            next = position.getRight();
+        }
+
+        return next;
+    }
+
+    private void setAllAdjacents() {
+        for (int i = 0; i < dimension; i++) {
+            for (int j = 0; j < dimension; j++) {
+                Pair<Integer,Integer> xy = new Pair<>(i + 1, j +1);
+                boardTileAt(getCoordinate(xy)).setAdjacents();
+            }
+        }
     }
 
     private BoardTile getCenter() {

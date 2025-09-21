@@ -18,19 +18,19 @@ public class WordGraph {
         Coordinate xy;
         Coordinate start = word.getBegin();
         WordGraphNode vertex;
-        int startX = start.x();
-        int startY = start.y();
+        int x = start.x();
+        int y = start.y();
         boolean vertical = word.getOrientation() == Word.Orientation.VERTICAL;
 
         for (int i = 0; i < word.getLength(); i ++) {
 
             if (vertical) {
                 Pair<Integer, Integer> vertCoord =
-                        new Pair<>(startX, startY - i);
+                        new Pair<>(x, y - i);
                 xy = Board.getCoordinate(vertCoord);
             } else {
                 Pair<Integer,Integer> horizCoord =
-                        new Pair<>(startX + i, startY);
+                        new Pair<>(x + i, y);
                 xy = Board.getCoordinate(horizCoord);
             }
 
