@@ -4,22 +4,36 @@ import java.util.ArrayList;
 
 public class WordGraphNode {
 
-    private boolean endOfWord;
-    private boolean startOfWord;
+    private boolean endOfWord = false;
+    private boolean startOfWord = false;
     private Character letter;
     private final BoardTile boardTile;
     private final Coordinate vertex;
 
     // Adjacents
-    private WordGraphNode upAdj = null;
-    private WordGraphNode rightAdj = null;
-    private WordGraphNode downAdj = null;
-    private WordGraphNode leftAdj = null;
-    private ArrayList<Word> partOfWords;
+    private WordGraphNode up = null;
+    private WordGraphNode right = null;
+    private WordGraphNode down = null;
+    private WordGraphNode left = null;
+    private final ArrayList<Word> partOfWords = new ArrayList<>();
 
     public WordGraphNode(Coordinate vertex) {
         this.vertex = vertex;
         this.boardTile = Board.boardTileAt(vertex);
+        boardTile.linkWordGraphNode();
+    }
+
+    public int[] getDistanceToEdges() {
+
+        int dimension = Board.getDimension();
+        int distanceUp = dimension - boardTile.getCoordinate().y();
+        int distanceRight = dimension - boardTile.getCoordinate().x();
+        int distanceDown = dimension
+                - (dimension - boardTile.getCoordinate().y());;
+        int distanceLeft = dimension
+                - (dimension - boardTile.getCoordinate().x());
+
+        return new int[] {distanceUp,distanceRight,distanceDown,distanceLeft};
     }
 
     public void setAdjacents() {
@@ -34,29 +48,25 @@ public class WordGraphNode {
                 Board.getCoordinate(new Pair<>(vertex.x() - 1,vertex.y()));
 
         if (WordGraph.hasNodeAt(upCoord)) {
-            upAdj = WordGraph.getNodeAt(upCoord);
+            up = WordGraph.getNodeAt(upCoord);
         }
         if (WordGraph.hasNodeAt(rightCoord)) {
-            rightAdj = WordGraph.getNodeAt(rightCoord);
+            right = WordGraph.getNodeAt(rightCoord);
         }
         if (WordGraph.hasNodeAt(downCoord)) {
-            downAdj = WordGraph.getNodeAt(downCoord);
+            down = WordGraph.getNodeAt(downCoord);
         }
         if (WordGraph.hasNodeAt(leftCoord)) {
-            leftAdj = WordGraph.getNodeAt(leftCoord);
+            left = WordGraph.getNodeAt(leftCoord);
         }
     }
 
-    public WordGraphNode[] getAdjacents() {
-        return new WordGraphNode[] {upAdj, rightAdj, downAdj, leftAdj};
+    public void toggleEndOfWord() {
+        endOfWord = !endOfWord;
     }
 
-    public void setEndOfWord() {
-        endOfWord = true;
-    }
-
-    public void setStartOfWord() {
-        startOfWord = true;
+    public void toggleStartOfWord() {
+        startOfWord = !endOfWord;
     }
 
     public void setLetter(Character letter) {
@@ -85,5 +95,25 @@ public class WordGraphNode {
 
     public void partOfWord(Word word) {
         partOfWords.add(word);
+    }
+
+    public BoardTile getBoardTile() {
+        return boardTile;
+    }
+
+    public WordGraphNode up() {
+        return up;
+    }
+
+    public WordGraphNode right() {
+        return right;
+    }
+
+    public WordGraphNode down() {
+        return down;
+    }
+
+    public WordGraphNode left() {
+        return left;
     }
 }

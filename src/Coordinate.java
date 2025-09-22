@@ -23,6 +23,10 @@ public final class Coordinate {
         return boardSize;
     }
 
+    public void printCoordinate() {
+        System.out.print("(" + x + ", " + y + ") ");
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;

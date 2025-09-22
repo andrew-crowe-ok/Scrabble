@@ -22,8 +22,8 @@ public class DictionaryLoader {
                     wordCount++;
                 }
             }
-            System.out.println("Successfully loaded "
-                    + wordCount + " words from " + file + " into the Trie.\n");
+//            System.out.println("Successfully loaded "
+//                    + wordCount + " words from " + file + " into the Trie.\n");
         } catch (IOException e) {
             System.err.println(e.getMessage());
         }
@@ -53,6 +53,14 @@ public class DictionaryLoader {
     }
 
     public boolean validWord(Word word) {
-        return dictionaryTrie.search(word.getString());
+//        System.out.println(word.getString());
+//        System.out.println(dictionaryTrie.search(word.getString()));
+        return dictionaryTrie.search(word.getString().toUpperCase());
+    }
+
+    public boolean validWord(String word) {
+//        System.out.println(word);
+//        System.out.println(dictionaryTrie.search(word));
+        return dictionaryTrie.search(word.toUpperCase());
     }
 }
