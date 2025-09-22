@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -10,6 +11,7 @@ public class Word {
     private final Coordinate end;
     private final Orientation orientation;
     private final boolean validWord;
+    private final ArrayList<WordGraphNode> nodePointers = new ArrayList<>();
 
     Word(Character[] word, Coordinate begin, Coordinate end) {
         length = word.length;
@@ -27,6 +29,14 @@ public class Word {
 //        System.out.println(Board.validateWord(this.getString()));
 //        System.out.println(Board.validateWord(this));
         if (!validWord) WordGraph.containsInvalidWord();
+    }
+
+    public void addNodePointer(WordGraphNode node) {
+        nodePointers.add(node);
+    }
+
+    public ArrayList<WordGraphNode> getNodePointers() {
+        return nodePointers;
     }
 
     public String getString() {

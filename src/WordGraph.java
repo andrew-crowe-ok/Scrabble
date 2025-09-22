@@ -49,6 +49,7 @@ public class WordGraph {
             }
 
             vertex.partOfWord(word);
+            word.addNodePointer(vertex);
 
             if (i == 0 && !vertex.isStartOfWord()) {
                 vertex.toggleStartOfWord();
@@ -92,7 +93,7 @@ public class WordGraph {
         containsInvalidWord = true;
     }
 
-    public static boolean getContainsInvalidWord() {
+    public boolean getContainsInvalidWord() {
         return containsInvalidWord;
     }
 

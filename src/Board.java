@@ -148,7 +148,7 @@ public class Board {
         return dimension;
     }
 
-    public static boolean validateWord(Word word) {
+    public boolean validateWord(Word word) {
         return  TEST.dict.validWord(word) ||
                 TEST.animalDict.validWord(word) ||
                 TEST.enableDict.validWord(word) ||
@@ -168,7 +168,7 @@ public class Board {
         return boardTileMap.get(coordinate);
     }
 
-    public static Coordinate getCoordinate(Pair<Integer,Integer> xy) {
+    public static Coordinate getCoordinate(Pair<Integer, Integer> xy) {
         return coordinates.get(xy);
     }
 
