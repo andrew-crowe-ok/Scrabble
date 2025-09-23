@@ -8,14 +8,14 @@ import java.util.regex.Pattern;
 
 public class Board {
 
-    private static final Map<Coordinate, BoardTile>
+    private final Map<Coordinate, BoardTile>
             boardTileMap = new HashMap<>();
-    private static final Map<Pair<Integer, Integer>, Coordinate>
+    private final Map<Pair<Integer, Integer>, Coordinate>
             coordinates = new HashMap<>();
     private final List<ArrayList<BoardTile>> boardRows;
     private final WordGraph wordGraph;
     private final BoardTile centerTile;
-    private static int dimension = 0;
+    private int dimension = 0;
 
     Board(BufferedReader br) throws IOException {
 
@@ -49,7 +49,7 @@ public class Board {
                 }
 
                 BoardTile node =
-                    new BoardTile(wordMult, letterMult, coordinate);
+                    new BoardTile(this, wordMult, letterMult, coordinate);
 
                 boardTileMap.put(coordinate, node);
                 coordinates.put(xy, coordinate);
@@ -70,11 +70,15 @@ public class Board {
 
             //System.out.println();
         }
-
+System.out.println("BOARDTILES CREATED");
         int center = (dimension/2) + 1;
         centerTile = boardTileAt(getCoordinate(new Pair<>(center,center)));
         centerTile.setPlayableTile();
-        wordGraph = new WordGraph(centerTile);
+System.out.println("GRAPH CREATED");
+        wordGraph = new WordGraph(this, centerTile);
+        setAllAdjacents();
+        linkTilesToGraphNodes();
+        updateBoard();
     }
 
     Board(BufferedReader br, int val) throws IOException {
@@ -85,11 +89,12 @@ public class Board {
 
         for (int i = 1; i <= dimension; i++) {
 
+            // READING BOARDCONFIG FILE FROM BUFFER
             line = br.readLine();
             String[] tiles = line.split(" +");
             ArrayList<BoardTile> row = new ArrayList<>();
 
-            // creates each tile in a row, based on configuration file
+            // ITERATES BUFFER ROW BY ROW
             for (int j = 1; j <= dimension; j++) {
 
                 int wordMult = 1;
@@ -97,21 +102,36 @@ public class Board {
                 Pair<Integer, Integer> xy = new Pair<>
                         (j, (dimension - (i - 1)));
 
+                // CREATES A COORDINATE FROM A PAIR OBJECT.
+                // USING A PAIR OBJECT AS A KEY FOR THE
+                // COORDINATE HASH MAP ENSURES THAT A SINGULAR
+                // COORDINATE OBJECT CAN ALWAYS BE ACCESSED
+                // WITHOUT PASSING THE OBJECT ITSELF AROUND.
                 Coordinate coordinate = new Coordinate
                         (xy.getKey(), xy.getValue(), dimension);
                 String t = tiles[j - 1];
 
-
+                // USES PATTERN MATCHING TO READ TILES IN BOARD
+                // CONFIG FILE AND IDENTIFY THEIR CONTENTS
                 if (Pattern.matches("\\d\\W", t)) {
                     wordMult = Character.getNumericValue(t.charAt(0));
                 } else if (Pattern.matches("\\W\\d", t)) {
                     letterMult = Character.getNumericValue(t.charAt(1));
                 }
 
+                // INSTANTIATING BOARDTILES
                 BoardTile node =
-                        new BoardTile(wordMult, letterMult, coordinate);
+                        new BoardTile(this, wordMult,
+                                letterMult, coordinate);
 
+                // ADD BOARDTILE TO HASH MAP THAT USES COORDINATE OBJECT AS A KEY
                 boardTileMap.put(coordinate, node);
+                // ADD COORDINATE OBJECT TO A HASHMAP THAT USES A PAIR<INT, INT>
+                // OBJECT AS THE KEY. PAIRS WITH THE SAME INT VALUES ARE EQUAL
+                // AND HASH AS SUCH. THEREFORE THE COORDINATE OBJECT CAN
+                // ALWAYS BE ACCESSED FROM ANYWHERE THE PROGRAM USES
+                // INTEGERS TO REPRESENT X AND Y COORDINATES. THE COORDINATE
+                // OBJECT CAN THEN BE USED TO ACCESS OTHER NECESSARY OBJECTS
                 coordinates.put(xy, coordinate);
 
                 if (Pattern.matches("\\w", t)) {
@@ -121,30 +141,51 @@ public class Board {
                 //node.printCoordinate();
                 //node.printTile();
 
-                // adds node to row
+                // ADDS EACH NODE TO THE LIST/ROW IT IS ON
                 row.add(node);
             }
 
-            // adds completed row to the board
+            // ADDS EACH ROW OF LENGTH DIMENSION TO THE BOARD
             boardRows.add(row);
 
             //System.out.println();
         }
-
+//System.out.println("BOARDTILES CREATED");
+        // DETERMINES CENTER TILE OF BOARD AND SETS IT TO PLAYABLE
         int center = (dimension/2) + 1;
         centerTile = boardTileAt(getCoordinate(new Pair<>(center,center)));
         centerTile.setPlayableTile();
-        wordGraph = new WordGraph(centerTile);
+//System.out.println("GRAPH CREATED");
+        // INSTANTIATES THE WORDGRAPH TO TRACK PLAYED WORDS
+        wordGraph = new WordGraph(this, centerTile);
+        // MAKES ALL BOARDTILES AWARE OF THEIR ADJACENT TILES
         setAllAdjacents();
-        //updateBoard();
+        // CREATES ACCESS BETWEEN BOARDTILE AND WORDGRAPHNODE
+        // OBJECTS THAT SHARE THE SAME COORDINATE
+        linkTilesToGraphNodes();
+        // READS IN ALL THE WORDS ON THE BOARD. NOTE THAT THE BOARD INIT
+        // ABOVE ONLY IDENTIFIES CHARACTERS AND BINDS THEM TO BOARDTILES.
+        // UPDATEBOARD SCANS THE BOARD VERTICALLY AND HORIZONTALLY, READING
+        // EVERY WORD IT FINDS INTO A WORD OBJECT THAT IS THEN INSERTED
+        // INTO THE WORDGRAPH. WORDGRAPH TRACKS WORDS PLAYED AND ASSIGNS
+        // COORDINATE OBJECTS TO EACH CHARACTER OF THE WORD.
+        updateBoard();
     }
 
+    /**
+     * READS IN ALL THE WORDS ON THE BOARD. NOTE THAT THE BOARD INIT
+     * ONLY IDENTIFIES EXISTING CHARACTERS AND BINDS THEM TO BOARDTILES.
+     * UPDATEBOARD SCANS THE BOARD VERTICALLY AND HORIZONTALLY, READING
+     * EVERY WORD IT FINDS INTO A WORD OBJECT THAT IS THEN INSERTED
+     * INTO THE WORDGRAPH. WORDGRAPH TRACKS WORDS PLAYED AND ASSIGNS
+     * COORDINATE OBJECTS TO EACH CHARACTER OF THE WORD.
+     */
     public void updateBoard() {
         findVertWords();
         findHorizWords();
     }
 
-    public static int getDimension() {
+    public int getDimension() {
         return dimension;
     }
 
@@ -156,7 +197,10 @@ public class Board {
                 TEST.twl06Dict.validWord(word);
     }
 
-    public static boolean validateWord(String word) {
+    /**
+     * Checks words against the dictionary
+     */
+    public boolean validateWord(String word) {
         return  TEST.dict.validWord(word) ||
                 TEST.animalDict.validWord(word) ||
                 TEST.enableDict.validWord(word) ||
@@ -164,14 +208,28 @@ public class Board {
                 TEST.twl06Dict.validWord(word);
     }
 
-    public static BoardTile boardTileAt(Coordinate coordinate) {
+    /**
+     * Obtains the boardTile object located at a given position
+     * @param coordinate an object that stores location
+     * @return boardTile at given coordinate
+     */
+    public BoardTile boardTileAt(Coordinate coordinate) {
         return boardTileMap.get(coordinate);
     }
 
-    public static Coordinate getCoordinate(Pair<Integer, Integer> xy) {
+    /**
+     * Obtains a Coordinate object from literal integer coordinates
+     * @param xy a Pair object composed of the literal integer coordinates
+     * @return a Coordinate object
+     */
+    public Coordinate getCoordinate(Pair<Integer, Integer> xy) {
         return coordinates.get(xy);
     }
 
+    /**
+     * Accesses all words stored in the WordGraph
+     * @return a List of Word objects
+     */
     public ArrayList<Word> getAllWords() {
         return wordGraph.getAllWords();
     }
@@ -194,6 +252,9 @@ public class Board {
         System.out.print(count);
     }
 
+    /**
+     * Scans board for valid words in vertical orientation
+     */
     private void findVertWords() {
 //System.out.println("finding vertical");
         for (int x = 1; x <= dimension; x++) {
@@ -218,6 +279,9 @@ public class Board {
         }
     }
 
+    /**
+     * Scans board for valid words in horizontal orientation
+     */
     private void findHorizWords() {
 //System.out.println("finding horizontal");
         for (int y = dimension; y >= 1; y--) {
@@ -242,6 +306,12 @@ public class Board {
         }
     }
 
+    /**
+     * Iterates through BoardTiles to read their characters into a Word object.
+     * @param position the starting Coordinate of the word
+     * @param vertical a flag that determines which direction to read the word
+     * @return a completed Word object
+     */
     private Word constructWord(BoardTile position, boolean vertical) {
         ArrayList<Character> letters = new ArrayList<>();
         Coordinate startCoord = position.getCoordinate();
@@ -261,11 +331,14 @@ public class Board {
             }
         }
 //System.out.println(letters.size());
-        Word word = new Word(letters.toArray
+        // INSTANTIATES WORD OBJECT
+        // VALIDWORD REQUIREMENT CAN BE TOGGLED HERE
+        Word word = new Word(this, letters.toArray
                 (new Character[0]), startCoord, endCoord);
         if (letters.size() >= 2 &&
 //            TEST.dict.validWord(word) &&
             !wordGraph.containsWord(word)) {
+//System.out.println("WORD CREATED");
             wordGraph.insert(word);
         }
         return word;
@@ -285,11 +358,41 @@ public class Board {
         return next;
     }
 
-    private void setAllAdjacents() {
+    /**
+     * Iterates through the board and sets each BoardTile's adjacent BoardTiles
+     */
+    public void setAllAdjacents() {
         for (int i = 0; i < dimension; i++) {
             for (int j = 0; j < dimension; j++) {
+
                 Pair<Integer,Integer> xy = new Pair<>(i + 1, j +1);
+
                 boardTileAt(getCoordinate(xy)).setAdjacents();
+            }
+        }
+    }
+
+    /**
+     * Iterates through the board by BoardTile and calls each tile's
+     * setWordGraph method.
+     * Establishes connection between BoardTile and WordGraphNode
+     * objects that share the same Coordinate object.
+     */
+    public void linkTilesToGraphNodes() {
+        for (int i = 0; i < dimension; i++) {
+            for (int j = 0; j < dimension; j++) {
+
+                Pair<Integer, Integer> xy = new Pair<>(i + 1, j + 1);
+                Coordinate thisCoord = getCoordinate(xy);
+
+//thisCoord.printCoordinate();
+//System.out.println();
+                if (wordGraph.hasNodeAt(thisCoord)) {
+                    boardTileAt(thisCoord).setWordGraph();
+                    boardTileAt(thisCoord).linkWordGraphNode();
+                    //boardTileAt(thisCoord).getCoordinate().printCoordinate();
+                    boardTileAt(thisCoord).setWordGraph();
+                }
             }
         }
     }
@@ -298,6 +401,9 @@ public class Board {
         return centerTile;
     }
 
+    /**
+     * @return the WordGraph for this board
+     */
     public WordGraph getWordGraph() {
         return wordGraph;
     }

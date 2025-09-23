@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Objects;
 
 public class Word {
@@ -13,7 +12,7 @@ public class Word {
     private final boolean validWord;
     private final ArrayList<WordGraphNode> nodePointers = new ArrayList<>();
 
-    Word(Character[] word, Coordinate begin, Coordinate end) {
+    Word(Board board, Character[] word, Coordinate begin, Coordinate end) {
         length = word.length;
         this.word = word;
         this.begin = begin;
@@ -25,14 +24,14 @@ public class Word {
             this.orientation = Orientation.VERTICAL;
         }
 
-        validWord = Board.validateWord(this.getString());
+        validWord = board.validateWord(this.getString());
 //        System.out.println(Board.validateWord(this.getString()));
 //        System.out.println(Board.validateWord(this));
-        if (!validWord) WordGraph.containsInvalidWord();
+        if (!validWord) board.getWordGraph().containsInvalidWord();
     }
 
     public void addNodePointer(WordGraphNode node) {
-        nodePointers.add(node);
+        this.nodePointers.add(node);
     }
 
     public ArrayList<WordGraphNode> getNodePointers() {

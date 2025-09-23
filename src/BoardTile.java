@@ -12,6 +12,7 @@ public class BoardTile {
     private int letterMult = 1;
     private int scoreValue = 1;
 
+    private final Board board;
     private BoardTile up;
     private BoardTile down;
     private BoardTile left;
@@ -22,14 +23,17 @@ public class BoardTile {
 
     private final Coordinate coordinate;
 
+    private WordGraph wordGraph;
     private WordGraphNode wordGraphNode;
 
-    BoardTile(int wordMult, int letterMult, Coordinate coordinate) {
+    BoardTile(Board board, int wordMult,
+              int letterMult, Coordinate coordinate) {
         this.wordMult = wordMult;
         this.letterMult = letterMult;
         this.scoreValue = letterMult * -1;  // needs work
         this.coordinate = coordinate;
         this.emptyTile = true;
+        this.board = board;
         
         x = coordinate.x();
         y = coordinate.y();
@@ -108,7 +112,11 @@ public class BoardTile {
     }
 
     public void linkWordGraphNode() {
-        this.wordGraphNode = WordGraph.getNodeAt(coordinate);
+        this.wordGraphNode = wordGraph.getNodeAt(coordinate);
+    }
+
+    public void setWordGraph() {
+        this.wordGraph = board.getWordGraph();;
     }
 
     public WordGraphNode getWordGraphNode() {
@@ -189,23 +197,23 @@ public class BoardTile {
     }
 
     private void setUp() {
-        Coordinate upCoord = Board.getCoordinate(new Pair<>(x, y + 1));
-        up = Board.boardTileAt(upCoord);
+        Coordinate upCoord = board.getCoordinate(new Pair<>(x, y + 1));
+        up = board.boardTileAt(upCoord);
     }
 
     private void setRight() {
-        Coordinate rightCoord = Board.getCoordinate(new Pair<>(x + 1, y));
-        right = Board.boardTileAt(rightCoord);
+        Coordinate rightCoord = board.getCoordinate(new Pair<>(x + 1, y));
+        right = board.boardTileAt(rightCoord);
     }
 
     private void setDown() {
-        Coordinate downCoord = Board.getCoordinate(new Pair<>(x, y - 1));
-        down = Board.boardTileAt(downCoord);
+        Coordinate downCoord = board.getCoordinate(new Pair<>(x, y - 1));
+        down = board.boardTileAt(downCoord);
     }
 
     private void setLeft() {
-        Coordinate leftCoord = Board.getCoordinate(new Pair<>(x - 1, y));
-        left = Board.boardTileAt(leftCoord);
+        Coordinate leftCoord = board.getCoordinate(new Pair<>(x - 1, y));
+        left = board.boardTileAt(leftCoord);
     }
 
     // for debug

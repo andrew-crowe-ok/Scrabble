@@ -6,42 +6,52 @@ import java.util.Map;
 
 public class WordGraph {
 
+    private final Board board;
     private final WordGraphNode root;
-    private static boolean containsInvalidWord = false;
+    private boolean containsInvalidWord = false;
     private final ArrayList<Word> allWords = new ArrayList<>();
-    private static final Map<Coordinate, WordGraphNode>
+    private final Map<Coordinate, WordGraphNode>
             vertices = new HashMap<>();
 
-    WordGraph(BoardTile center) {
-        this.root = new WordGraphNode(center.getCoordinate());
+    WordGraph(Board board, BoardTile center) {
+        this.board = board;
+        this.root = new WordGraphNode(board,this,center.getCoordinate());
     }
 
+    /**
+     * Determines the beginning and ending Coordinates of each letter in
+     * a Word and instantiates a WordGraphNode at each Coordinate.
+     * @param word the Word to be added to the graph
+     */
     public void insert(Word word) {
-
+System.out.println(word.getString().toUpperCase());
         Coordinate xy;
         Coordinate start = word.getBegin();
         WordGraphNode vertex;
         int x = start.x();
         int y = start.y();
-        boolean vertical = word.getOrientation() == Word.Orientation.VERTICAL;
+        boolean vertical = (word.getOrientation() == Word.Orientation.VERTICAL);
 
         for (int i = 0; i < word.getLength(); i ++) {
 
             if (vertical) {
                 Pair<Integer, Integer> vertCoord =
                         new Pair<>(x, y - i);
-                xy = Board.getCoordinate(vertCoord);
+                xy = board.getCoordinate(vertCoord);
             }
             else {
                 Pair<Integer,Integer> horizCoord =
                         new Pair<>(x + i, y);
-                xy = Board.getCoordinate(horizCoord);
+                xy = board.getCoordinate(horizCoord);
             }
 
             if (!vertices.containsKey(xy)) {
-                vertex = new WordGraphNode(xy);
+                vertex = new WordGraphNode(board, this, xy);
+//System.out.println("NODE CREATED");
+//System.out.println(xy);
+//vertex.getVertex().printCoordinate();
                 vertex.setLetter(word.getCharArray()[i]);
-                vertex.setAdjacents();
+                vertex.setAdjacents(board, this);
                 vertices.put(xy, vertex);
             }
             else {
@@ -50,6 +60,7 @@ public class WordGraph {
 
             vertex.partOfWord(word);
             word.addNodePointer(vertex);
+
 
             if (i == 0 && !vertex.isStartOfWord()) {
                 vertex.toggleStartOfWord();
@@ -67,6 +78,7 @@ public class WordGraph {
             }
         }
         setAllAdjacents();
+        //System.out.println(word.getNodePointers().size());
 //System.out.println(allWords.size());
 //System.out.println(word.getString());
         allWords.add(word);
@@ -74,13 +86,14 @@ public class WordGraph {
     }
 
     public WordGraphNode readGraph(Word word, int i) {
-        WordGraphNode node;
+        System.out.println("readGraph");
+
         if (word.getOrientation() == Word.Orientation.VERTICAL) {
-            return getNodeAt(Board.getCoordinate(
+            return getNodeAt(board.getCoordinate(
                     new Pair<>(word.getBegin().x(), word.getBegin().y() - i)));
         }
         else {
-            return getNodeAt(Board.getCoordinate(
+            return getNodeAt(board.getCoordinate(
                     new Pair<>(word.getBegin().x() + i, word.getBegin().y())));
         }
     }
@@ -89,7 +102,7 @@ public class WordGraph {
         return allWords.contains(word);
     }
 
-    public static void containsInvalidWord() {
+    public void containsInvalidWord() {
         containsInvalidWord = true;
     }
 
@@ -105,22 +118,28 @@ public class WordGraph {
         return root;
     }
 
-    public static boolean hasNodeAt(Coordinate coordinate) {
+    public boolean hasNodeAt(Coordinate coordinate) {
         return vertices.containsKey(coordinate);
     }
 
-    public static WordGraphNode getNodeAt(Coordinate coordinate) {
+    public WordGraphNode getNodeAt(Coordinate coordinate) {
         return vertices.get(coordinate);
     }
 
+    /**
+     * Iterates through the WordGraph by iterating through the board
+     * and checking if a WordGraphNode exists at the given Coordinate.
+     * If it exists, it finds its adjacent WordGraphNodes.
+     */
     private void setAllAdjacents() {
-        for (int i = 0; i < Board.getDimension(); i++) {
-            for (int j = 0; j < Board.getDimension(); j++) {
+        for (int i = 0; i < board.getDimension(); i++) {
+            for (int j = 0; j < board.getDimension(); j++) {
 
                 Pair<Integer,Integer> xy = new Pair<>(i + 1, j + 1);
 
-                if (WordGraph.hasNodeAt(Board.getCoordinate(xy))) {
-                    WordGraph.getNodeAt(Board.getCoordinate(xy)).setAdjacents();
+                if (this.hasNodeAt(board.getCoordinate(xy))) {
+                    this.getNodeAt(board.getCoordinate(xy))
+                            .setAdjacents(board, this);
                 }
             }
         }

@@ -6,9 +6,12 @@ public class WordGraphNode {
 
     private boolean endOfWord = false;
     private boolean startOfWord = false;
+    private boolean newestTile;
     private Character letter;
     private final BoardTile boardTile;
     private final Coordinate vertex;
+    private final WordGraph graph;
+    private final Board board;
 
     // Adjacents
     private WordGraphNode up = null;
@@ -17,15 +20,25 @@ public class WordGraphNode {
     private WordGraphNode left = null;
     private final ArrayList<Word> partOfWords = new ArrayList<>();
 
-    public WordGraphNode(Coordinate vertex) {
+    public WordGraphNode(Board board, WordGraph graph, Coordinate vertex) {
+        this.board = board;
+        this.graph = graph;
         this.vertex = vertex;
-        this.boardTile = Board.boardTileAt(vertex);
-        boardTile.linkWordGraphNode();
+        this.boardTile = board.boardTileAt(vertex);
+        //boardTile.linkWordGraphNode();
     }
 
-    public int[] getDistanceToEdges() {
+    public boolean getNewStatus() {
+        return newestTile;
+    }
 
-        int dimension = Board.getDimension();
+    public void notNew() {
+        newestTile = false;
+    }
+
+    public int[] getDistanceToEdges(Board board) {
+
+        int dimension = board.getDimension();
         int distanceUp = dimension - boardTile.getCoordinate().y();
         int distanceRight = dimension - boardTile.getCoordinate().x();
         int distanceDown = dimension
@@ -36,28 +49,28 @@ public class WordGraphNode {
         return new int[] {distanceUp,distanceRight,distanceDown,distanceLeft};
     }
 
-    public void setAdjacents() {
+    public void setAdjacents(Board board, WordGraph graph) {
 
         Coordinate upCoord =
-                Board.getCoordinate(new Pair<>(vertex.x(),vertex.y() + 1));
+                board.getCoordinate(new Pair<>(vertex.x(),vertex.y() + 1));
         Coordinate rightCoord =
-                Board.getCoordinate(new Pair<>(vertex.x() + 1,vertex.y()));
+                board.getCoordinate(new Pair<>(vertex.x() + 1,vertex.y()));
         Coordinate downCoord =
-                Board.getCoordinate(new Pair<>(vertex.x(),vertex.y() - 1));
+                board.getCoordinate(new Pair<>(vertex.x(),vertex.y() - 1));
         Coordinate leftCoord =
-                Board.getCoordinate(new Pair<>(vertex.x() - 1,vertex.y()));
+                board.getCoordinate(new Pair<>(vertex.x() - 1,vertex.y()));
 
-        if (WordGraph.hasNodeAt(upCoord)) {
-            up = WordGraph.getNodeAt(upCoord);
+        if (graph.hasNodeAt(upCoord)) {
+            up = graph.getNodeAt(upCoord);
         }
-        if (WordGraph.hasNodeAt(rightCoord)) {
-            right = WordGraph.getNodeAt(rightCoord);
+        if (graph.hasNodeAt(rightCoord)) {
+            right = graph.getNodeAt(rightCoord);
         }
-        if (WordGraph.hasNodeAt(downCoord)) {
-            down = WordGraph.getNodeAt(downCoord);
+        if (graph.hasNodeAt(downCoord)) {
+            down = graph.getNodeAt(downCoord);
         }
-        if (WordGraph.hasNodeAt(leftCoord)) {
-            left = WordGraph.getNodeAt(leftCoord);
+        if (graph.hasNodeAt(leftCoord)) {
+            left = graph.getNodeAt(leftCoord);
         }
     }
 
@@ -115,5 +128,9 @@ public class WordGraphNode {
 
     public WordGraphNode left() {
         return left;
+    }
+
+    public WordGraph getGraph() {
+        return graph;
     }
 }
