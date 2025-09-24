@@ -1,5 +1,7 @@
 import javafx.util.Pair;
 
+import java.util.Objects;
+
 public class BoardTile {
 
     private boolean edgeTile;
@@ -196,6 +198,14 @@ public class BoardTile {
         }
     }
 
+    public void setLetterMult(int mult) {
+        letterMult = mult;
+    }
+
+    public void setWordMult(int mult) {
+        wordMult = mult;
+    }
+
     private void setUp() {
         Coordinate upCoord = board.getCoordinate(new Pair<>(x, y + 1));
         up = board.boardTileAt(upCoord);
@@ -214,6 +224,22 @@ public class BoardTile {
     private void setLeft() {
         Coordinate leftCoord = board.getCoordinate(new Pair<>(x - 1, y));
         left = board.boardTileAt(leftCoord);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        var that = (BoardTile) obj;
+
+        return Objects.equals(this.letter, that.letter) &&
+                Objects.equals(this.wordMult, that.wordMult) &&
+                Objects.equals(this.letterMult, that.letterMult);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(letter, wordMult, letterMult);
     }
 
     // for debug

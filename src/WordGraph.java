@@ -24,7 +24,8 @@ public class WordGraph {
      * @param word the Word to be added to the graph
      */
     public void insert(Word word) {
-System.out.println(word.getString().toUpperCase());
+
+//      System.out.println(word.getString().toUpperCase());
         Coordinate xy;
         Coordinate start = word.getBegin();
         WordGraphNode vertex;
@@ -32,8 +33,12 @@ System.out.println(word.getString().toUpperCase());
         int y = start.y();
         boolean vertical = (word.getOrientation() == Word.Orientation.VERTICAL);
 
+        // Iterate through each character of the word, create a new
+        // node in the WordGraph for each character if a node does
+        // not already exist, and assign a Coordinate object to the node.
         for (int i = 0; i < word.getLength(); i ++) {
 
+            // Determine orientation of word
             if (vertical) {
                 Pair<Integer, Integer> vertCoord =
                         new Pair<>(x, y - i);
@@ -45,6 +50,8 @@ System.out.println(word.getString().toUpperCase());
                 xy = board.getCoordinate(horizCoord);
             }
 
+            // If this node does not already exist,
+            // generate a new node
             if (!vertices.containsKey(xy)) {
                 vertex = new WordGraphNode(board, this, xy);
 //System.out.println("NODE CREATED");
@@ -58,10 +65,17 @@ System.out.println(word.getString().toUpperCase());
                 vertex = vertices.get(xy);
             }
 
+            // Add this Word to the list of Words that
+            // this WordGraphNode/character is associated with
             vertex.partOfWord(word);
+
+            // Add this WordGraphNode to the list of nodes
+            // associated with the Word being inserted
             word.addNodePointer(vertex);
 
 
+            // Updates beginning/end of word flags
+            // maintained by the WordGraphNodes
             if (i == 0 && !vertex.isStartOfWord()) {
                 vertex.toggleStartOfWord();
             }
@@ -77,14 +91,23 @@ System.out.println(word.getString().toUpperCase());
                 }
             }
         }
+
+        // WordGraphNodes become aware of all adjacent nodes
         setAllAdjacents();
-        //System.out.println(word.getNodePointers().size());
-//System.out.println(allWords.size());
-//System.out.println(word.getString());
-        allWords.add(word);
-//System.out.println(allWords.size());
+//      System.out.println(word.getNodePointers().size());
+//      System.out.println(allWords.size());
+//      System.out.println(word.getString());
+
+        // Since a Word object is required to generate new nodes in
+        // the graph and to get correct output of letters played,
+        // this skips adding the Word to allWords if the letters
+        // played do not independently form a new word.
+        if (word.isValidWord()) allWords.add(word);
+//      System.out.println(allWords.size());
     }
 
+
+    // Assists with iterating
     public WordGraphNode readGraph(Word word, int i) {
         System.out.println("readGraph");
 
