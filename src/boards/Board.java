@@ -320,12 +320,11 @@ public class Board {
     }
 
     /**
-     * READS IN ALL THE WORDS ON THE BOARD. NOTE THAT THE BOARD INIT
-     * ONLY IDENTIFIES EXISTING CHARACTERS AND BINDS THEM TO BOARDTILES.
-     * UPDATEBOARD SCANS THE BOARD VERTICALLY AND HORIZONTALLY, READING
-     * EVERY WORD IT FINDS INTO A WORD OBJECT THAT IS THEN INSERTED
-     * INTO THE WORDGRAPH. WORDGRAPH TRACKS WORDS PLAYED AND ASSIGNS
-     * COORDINATE OBJECTS TO EACH CHARACTER OF THE WORD.
+     * Reads in all the words on the board. Note that the board init
+     * only identifies existing characters and binds them to BoardTiels.
+     * updateBoard() scans the board vertically and horizontally, reading
+     * every word it finds into a Word object that is then inserted into
+     * the WordGraph.
      */
     public void updateBoard() {
         findVertWords();
@@ -349,11 +348,15 @@ public class Board {
 //        System.out.println("DEBUG Board.checkPlayableTiles:" +
 //            word.getCharArray().length + " getNodePointers:" + nodes.size()
 //            + " : " + this);
+        if (centerTile.isEmptyTile() &&
+            !nodes.contains(centerTile.getWordGraphNode())) {
+            return false;
+        }
 
         for (WordGraphNode node : nodes) {
             BoardTile tile = node.getBoardTile();
             String coord = tile.getCoordinate().toString();
-//            System.out.println("NODE:"+coord+"CHAR: "+tile.getLetter());
+//            System.out.println("DEBUG>> NODE:"+coord+"CHAR: "+tile.getLetter());
 
             if (tile.isPlayableTile()) {
                 return true;
@@ -407,15 +410,14 @@ public class Board {
 
         boolean cpt = checkPlayableTiles(word);
         boolean vw = ValidateAndScore.sowpodsDict.validWord(word);
-        boolean iet = !centerTile.isEmptyTile();
+        // boolean iet = !centerTile.isEmptyTile();
 
 //        System.out.println("DEBUG Board.validateWord : " + this);
-//        System.out.println("\n" + word.getString() + ": is playable:"
-//                + b + " : " + this);
-//        System.out.println(word.getString() + ": is valid:"
-//                + vw
-//                + " : " + this + "\n");
-        return cpt && vw && iet;
+//        System.out.println("\n      " + word.getString() + ": cPT: "
+//                + cpt);
+//        System.out.println("      " + word.getString() + ": vDictW: "
+//                + vw + "\n");
+        return cpt && vw;
     }
 
     /**
@@ -437,7 +439,15 @@ public class Board {
     }
 
     /**
-     * Accesses all words stored in the WordGraph
+     * Accesses all valid words stored in the WordGraph
+     * @return a List of Word objects
+     */
+    public ArrayList<Word> getAllValidWords() {
+        return wordGraph.getAllValidWords();
+    }
+
+    /**
+     * Access all words stored in the WordGraph
      * @return a List of Word objects
      */
     public ArrayList<Word> getAllWords() {
@@ -508,6 +518,23 @@ public class Board {
      */
     public BoardTile getCenter() {
         return centerTile;
+    }
+
+    /**
+     * Prints all words in the provided array
+     * @param allWords ArrayList of Word objects
+     */
+    public void printAllWords(ArrayList<Word> allWords) {
+
+        if (allWords.isEmpty()) {
+            System.out.println("        EMPTY");
+            return;
+        }
+
+        for (Word word : allWords) {
+            String wordString = word.getString();
+            System.out.println("        " + wordString);
+        }
     }
 
     /**
@@ -590,13 +617,13 @@ public class Board {
         // VALIDWORD REQUIREMENT CAN BE TOGGLED HERE
         Word word = new Word(this, letters.toArray
                 (new Character[0]), startCoord, endCoord);
+
         if (letters.size() >= 2 &&
-//            TEST.dict.validWord(word) &&
-                !wordGraph.containsWord(word)) {
-//          System.out.println("WORD CREATED");
+            !wordGraph.containsWord(word)) {
             wordGraph.insert(word);
-            word.setValidWord();
+//            word.setValidWord();
         }
+
         return word;
     }
 

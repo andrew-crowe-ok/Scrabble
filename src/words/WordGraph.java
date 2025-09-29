@@ -9,11 +9,11 @@
 package words;
 
 import boards.*;
-import dictionary.*;
 import javafx.util.Pair;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 public class WordGraph {
@@ -22,6 +22,7 @@ public class WordGraph {
     private final WordGraphNode root;
     private boolean containsInvalidWord = false;
     private final ArrayList<Word> allWords = new ArrayList<>();
+    private final ArrayList<Word> allValidWords = new ArrayList<>();
     private final Map<Coordinate, WordGraphNode>
             vertices = new HashMap<>();
 
@@ -49,6 +50,7 @@ public class WordGraph {
         // Iterate through each character of the word, create a new
         // node in the WordGraph for each character if a node does
         // not already exist, and assign a Coordinate object to the node.
+//System.out.println("DEBUG>>| BOARD " + board);
         for (int i = 0; i < word.getLength(); i ++) {
 
             // Determine orientation of word
@@ -66,8 +68,9 @@ public class WordGraph {
             // If this node does not already exist,
             // generate a new node
             if (!vertices.containsKey(xy)) {
-
                 vertex = new WordGraphNode(board, this, xy);
+
+//System.out.println("       | Node added at " + vertex.getCoordinate());
                 vertex.setLetter(word.getCharArray()[i]);
                 vertex.setAdjacents(board, this);
 
@@ -106,12 +109,24 @@ public class WordGraph {
 
         // WordGraphNodes become aware of all adjacent nodes
         setAllAdjacents();
+        word.setValidWord();
+
+        System.out.println("\nDEBUG>> "+ word.getString() +" valid: " + word.isValidWord() + "   board: " + board);
+        System.out.println("      | vDictW " + ValidateAndScore.sowpodsDict.validWord(word));
+        System.out.println("      | cPT " + board.checkPlayableTiles(word));
 
         // Since a Word object is required to generate new nodes in
         // the graph and to get correct output of letters played,
-        // this skips adding the Word to allWords if the letters
-        // played do not independently form a new word.
-        if (word.isValidWord()) allWords.add(word);
+        // this code differentiates between valid and non-valid words.
+        if (word.isValidWord()){
+            allWords.add(word);
+            allValidWords.add(word);
+//            removePartialWords(allValidWords);
+        }
+        else if (ValidateAndScore.sowpodsDict.validWord(word) &&
+                !board.checkPlayableTiles(word)) {
+            allWords.add(word);
+        }
     }
 
     /**
@@ -128,6 +143,7 @@ public class WordGraph {
         // Iterate through each character of the word, create a new
         // node in the WordGraph for each character if a node does
         // not already exist, and assign a Coordinate object to the node.
+//System.out.println("DEBUG>>| BOARD " + board);
         for (int i = 0; i < tiles.size(); i ++) {
             BoardTile tile = tiles.get(i);
             xy = tile.getCoordinate();
@@ -136,8 +152,8 @@ public class WordGraph {
             // generate a new node
             if (!vertices.containsKey(xy)) {
                 vertex = new WordGraphNode(board, this, xy);
-
                 vertex.setLetter(tile.getLetter());
+//System.out.println("       | letter " + vertex.getLetter() + /*" and " + vertex +*/ " added to " + board + " " + this + " at " + vertex.getCoordinate());
                 vertex.setAdjacents(board, this);
                 vertices.put(xy, vertex);
             }
@@ -174,12 +190,26 @@ public class WordGraph {
 
         // WordGraphNodes become aware of all adjacent nodes
         setAllAdjacents();
+        word.setValidWord();
+
+
+        System.out.println("\nDEBUG>> "+ word.getString() +" valid: " + word.isValidWord() + "   board: " + board);
+        System.out.println("      | vDictW " + ValidateAndScore.sowpodsDict.validWord(word));
+        System.out.println("      | cPT " + board.checkPlayableTiles(word));
+
 
         // Since a Word object is required to generate new nodes in
         // the graph and to get correct output of letters played,
-        // this skips adding the Word to allWords if the letters
-        // played do not independently form a new word.
-        if (word.isValidWord()) allWords.add(word);
+        // this code differentiates between valid and non-valid words.
+        if (word.isValidWord()){
+            allWords.add(word);
+            allValidWords.add(word);
+//            removePartialWords(allValidWords);
+        }
+        else if (ValidateAndScore.sowpodsDict.validWord(word) &&
+                !board.checkPlayableTiles(word)) {
+            allWords.add(word);
+        }
     }
 
     /**
@@ -188,11 +218,19 @@ public class WordGraph {
      * @return boolean
      */
     public boolean containsWord(Word word) {
-        return allWords.contains(word);
+        return allValidWords.contains(word);
     }
 
     /**
-     * Finds all words inserted into this graph
+     * Finds all valid words inserted into this graph
+     * @return an ArrayList of Word objects
+     */
+    public ArrayList<Word> getAllValidWords() {
+        return allValidWords;
+    }
+
+    /**
+     * Finds all words inserted into this graph.
      * @return an ArrayList of Word objects
      */
     public ArrayList<Word> getAllWords() {
@@ -226,6 +264,45 @@ public class WordGraph {
             return vertices.get(coordinate);
         }
         return null;
+    }
+
+    public void removePartialWords(ArrayList<Word> validWords) {
+
+        Iterator<Word> word = validWords.iterator();
+        while (word.hasNext()) {
+            Word partialWord = word.next();
+//System.out.println("DEBUG>> check for removal " + partialWord.getString());
+System.out.println("DEBUG>> potential partialWord: " + partialWord.getString() + ": " + partialWord(partialWord, validWords));
+            if (partialWord(partialWord, validWords)) {
+                word.remove();
+
+            }
+        }
+    }
+
+    private boolean partialWord
+            (Word partialWord, ArrayList<Word> validWords) {
+
+        ArrayList<WordGraphNode> partialNodes = partialWord.getNodePointers();
+        WordGraphNode start = partialNodes.getFirst();
+        WordGraphNode end = partialNodes.getLast();
+
+        for (Word validWord : validWords) {
+System.out.println("DEBUG>> " + partialWord.getString() + " == " + validWord.getString() + " : " + (partialWord == validWord) );
+            ArrayList<WordGraphNode> validNodes = validWord.getNodePointers();
+
+            if (  !( partialWord == validWord ) &&
+                   ( validNodes.contains(start) &&
+                     validNodes.contains(end) )
+            ) {
+
+                return true;
+//                if (validWord.getLength() > word.getLength()) {
+
+//                }
+            }
+        }
+        return false;
     }
 
     /**

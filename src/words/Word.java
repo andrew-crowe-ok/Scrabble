@@ -55,11 +55,12 @@ public class Word {
      * @return string
      */
     public String getString() {
+
         StringBuilder charToWord = new StringBuilder();
         for (int i = 0; i < length; i++) {
             charToWord.append(word[i]);
         }
-        return charToWord.toString();
+        return charToWord.toString().toUpperCase();
     }
 
     /**
@@ -115,11 +116,7 @@ public class Word {
      */
     public void setValidWord() {
 
-        boolean cpt = board.checkPlayableTiles(this);
-        boolean b = board.legalMove(this);
-
-//      System.out.println("DEBUG Word.setValidWord:" + bAndCpt + " : " + board);
-        validWord = b && cpt;
+        validWord = board.legalMove(this);
 //      if (!validWord) board.getWordGraph().containsInvalidWord();
         if (validWord) board.setPlayableTiles(this);
     }

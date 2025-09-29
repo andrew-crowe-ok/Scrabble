@@ -13,6 +13,7 @@ import dictionary.*;
 import javafx.util.Pair;
 
 import java.io.*;
+import java.lang.reflect.Array;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -86,9 +87,9 @@ public class ValidateAndScore {
                 boardSetup(resultBoard);
 
 //                System.out.println(
-//                        "DEBUG TEST INPUT: " + testInputBoard
-//                        + "\nDEBUG ORIGINAL: " + originalBoard
-//                        + "\nDEBUG RESULT: " + resultBoard);
+//                          "\nDEBUG>>     TEST: " + testInputBoard
+//                        + "\n      | ORIGINAL: " + originalBoard
+//                        + "\n      |   RESULT: " + resultBoard);
 
                 // If board sizes do not match
                 if (origDimension != resultDimension) {
@@ -204,7 +205,7 @@ public class ValidateAndScore {
         // ITERATES THROUGH THE BOARD, ONE BOARDTILE AT A TIME, FROM TOP LEFT
         // CORNER, LEFT TO RIGHT, ROW BY ROW. USES BOARDTILE EMPTY BOOLEAN TO
         // COMPARE AND IDENTIFY THE TILES THAT ARE DIFFERENT BETWEEN BOARDS
-        for (int y = 7; y >= 1; y--) {
+        for (int y = 1; y <= dimension; y++) {
             for (int x = 1; x <= dimension; x++) {
 
                 Coordinate currentCoord = originalBoard.getCoordinate
@@ -241,8 +242,7 @@ public class ValidateAndScore {
         if (originalBoard) {
             System.out.println("original board:");
             originalBoard = false;
-        }
-        else {
+        } else {
             System.out.println("result board:");
             originalBoard = true;
         }
@@ -349,15 +349,149 @@ public class ValidateAndScore {
         //System.out.println(bool);
         System.out.println(output);
 
-        if (lettersPlayed.isValidWord()) {
+        if (lettersPlayed.isValidWord() || (
+            !lettersPlayed.isValidWord() &&
+            resultBoard.checkPlayableTiles(lettersPlayed) &&
+            !sowpodsDict.validWord(lettersPlayed))) {
+
             System.out.println("play is legal");
-//          calculate score
-            System.out.println("score is null");
+
+
+            resultBoard.linkTilesToGraphNodes();
+            int score
+                    = calculateScore(originalBoard, resultBoard, lettersPlayed);
+
+
+            System.out.println("score is " + score);
+//           System.out.println("\nDEBUG>> " + "aW size " +
+//                    + originalBoard.getAllWords().size());
+//            System.out.println("\nDEBUG>> original words: " + originalBoard.getAllWords().size());
+//            originalBoard.printAllWords(originalBoard.getAllWords());
+//            System.out.println("\n      | " + "aW size " +
+//                     resultBoard.getAllValidWords().size());
+//            System.out.println("        result words: " + resultBoard.getAllWords().size());
+//            resultBoard.printAllWords(resultBoard.getAllWords());
         }
         else {
             System.out.println("play is not legal");
         }
         System.out.println();
+    }
+
+    private int calculateScore
+            (Board origBoard, Board resultBoard, Word lettersPlayed) {
+
+        int score = 0;
+        if (lettersPlayed.getLength() > 6) score = 50;
+
+        ArrayList<BoardTile> scoringTiles = new ArrayList<>();
+        ArrayList<BoardTile> newTiles = new ArrayList<>();
+
+        ArrayList<Word> newWords = new ArrayList<>();
+        ArrayList<Word> origWords = origBoard.getAllWords();
+        ArrayList<Word> resultWords = resultBoard.getAllValidWords();
+
+        ArrayList<Word> wordsToDouble = new ArrayList<>();
+        ArrayList<Word> wordsToTriple = new ArrayList<>();
+        ArrayList<BoardTile> lettersToDouble = new ArrayList<>();
+        ArrayList<BoardTile> lettersToTriple = new ArrayList<>();
+
+//        for (Word word : origWords) {
+//            if (!resultWords.contains(word)) {
+//                resultWords.add(word);
+//            }
+//        }
+
+
+        // Identifying all words that should be scored
+        for (Word word : resultWords) {
+System.out.println("DEBUG>> original board contains " + word.getString() + ": " + origWords.contains(word));
+            if (!origWords.contains(word)) newWords.add(word);
+        }
+       //resultBoard.getWordGraph().removePartialWords(resultBoard.getAllWords());
+//System.out.println("DEBUG>> ");
+System.out.println();
+resultBoard.printAllWords(newWords);
+
+        // Identifying all tiles that should be scored
+//        for (Word word : newWords) {
+//
+//            ArrayList<WordGraphNode> nodes = word.getNodePointers();
+//
+//            for (WordGraphNode node : nodes) {
+//                BoardTile tile = node.getBoardTile();
+//                if (!scoringTiles.contains(tile)) scoringTiles.add(tile);
+//            }
+//        }
+
+        // Identifying the new BoardTiles
+        for (WordGraphNode node : lettersPlayed.getNodePointers()) {
+            newTiles.add(node.getBoardTile());
+//            scoringTiles.remove(node.getBoardTile());
+        }
+
+
+//System.out.println("DEBUG>>|");
+//
+//System.out.println("       | lettersPlayed " +
+//        lettersPlayed.getNodePointers().getFirst().getBoardTile().getBoard() + " " +
+//        lettersPlayed.getNodePointers().getFirst().getGraph() +
+//        "\n       | newTiles " +
+//        newTiles.getFirst().getBoard() + " " +
+//        newTiles.getFirst().getBoard().getWordGraph());
+
+//System.out.println("       | lettersPlayed nodePointer(2): " + lettersPlayed.getNodePointers().get(2));
+
+
+
+        // Identifying multipliers
+        for (BoardTile tile : newTiles) {
+
+//System.out.println("       | Accessing " + tile.getWordGraphNode() + " at " + tile.getCoordinate());
+/*
+            if (tile.getLetterMult() == 2) {
+                lettersToDouble.add(tile);
+            }
+            else if (tile.getLetterMult() == 3) lettersToTriple.add(tile);
+
+ */
+            if (tile.getWordMult() == 2) {
+                wordsToDouble.addAll(tile.getWordGraphNode().getPartOfWords());
+            }
+            else if (tile.getWordMult() == 3) {
+                wordsToTriple.addAll(tile.getWordGraphNode().getPartOfWords());
+            }
+        }
+
+        // Calculating score
+        for (Word word : newWords) {
+
+            int wordScore = 0;
+
+            for (WordGraphNode node : word.getNodePointers()) {
+
+                BoardTile tile = node.getBoardTile();
+
+                wordScore += (tile.getScoreValue() * tile.getLetterMult());
+
+                tile.setLetterMult(1);
+                tile.setWordMult(1);
+            };
+
+            if (wordsToDouble.contains(word) && wordsToTriple.contains(word)) {
+                score += (wordScore * 6);
+            }
+            else if (wordsToDouble.contains(word)) {
+                score += (wordScore * 2);
+            }
+            else if (wordsToTriple.contains(word)) {
+                score += (wordScore * 3);
+            }
+            else {
+                score += wordScore;
+            }
+        }
+        return score;
     }
 
     private String getIssueString(BoardTile origTile, BoardTile resultTile) {
@@ -379,7 +513,9 @@ public class ValidateAndScore {
     }
 
     private Word boardTilesToWord(ArrayList<BoardTile> tiles) {
+
         Character[] letters = new Character[tiles.size()];
+
         for (int i = 0; i < letters.length; i++) {
             letters[i] = tiles.get(i).getLetter();
         }

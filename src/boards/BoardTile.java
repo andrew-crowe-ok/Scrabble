@@ -78,6 +78,13 @@ public class BoardTile {
     }
 
     /**
+     * Set the WordGraphNode that this tile belongs to.
+     */
+    public void linkWordGraphNode() {
+        this.wordGraphNode = wordGraph.getNodeAt(coordinate);
+    }
+
+    /**
      * Set the adjacent tiles.
      */
     public void setAdjacents() {
@@ -128,13 +135,6 @@ public class BoardTile {
     }
 
     /**
-     * Set the WordGraphNode that this tile belongs to.
-     */
-    public void linkWordGraphNode() {
-        this.wordGraphNode = wordGraph.getNodeAt(coordinate);
-    }
-
-    /**
      * Set the WordGraph that this tile belongs to.
      */
     public void setWordGraph() {
@@ -142,53 +142,30 @@ public class BoardTile {
     }
 
     /**
-     * Gets the WordGraphNode that shares the
-     * same Coordinate object as this tile.
-     * @return WordGraphNode object
+     * Sets the letter contained by this tile and its score value.
+     * @param letter character
      */
-    public WordGraphNode getWordGraphNode() {
-        return wordGraphNode;
-    }
-
-    /**
-     * The up-adjacent tile to this one.
-     * @return Boardtile object
-     */
-    public BoardTile up() {
-        return up;
-    }
-
-    /**
-     * The right-adjacent tile to this one.
-     * @return Boardtile object
-     */
-    public BoardTile right() {
-        return right;
-    }
-
-    /**
-     * The down-adjacent tile to this one.
-     * @return Boardtile object
-     */
-    public BoardTile down() {
-        return down;
-    }
-
-    /**
-     * The left-adjacent tile to this one.
-     * @return Boardtile object
-     */
-    public BoardTile left() {
-        return left;
-    }
-
-    /**
-     * Sets the letter contained by this tile.
-     * @param c character
-     */
-    public void setCharacter(Character c) {
-        letter = c;
+    public void setCharacter(Character letter) {
+        this.letter = letter;
+        setScoreVal(letter);
         emptyTile = false;
+    }
+
+    /**
+     * Sets the score value of this tile based on the letter it contains.
+     */
+    public void setScoreVal(Character letter) {
+
+        switch (letter) {
+            case '*' -> scoreValue = 0;
+            case 'e','a','i','o','n','r','t','l','s','u' -> scoreValue = 1;
+            case 'd','g' -> scoreValue = 2;
+            case 'b','c','m','p' -> scoreValue = 3;
+            case 'f','h','v','w','y' -> scoreValue = 4;
+            case 'k' -> scoreValue = 5;
+            case 'j','x' -> scoreValue = 8;
+            case 'q','z' -> scoreValue = 10;
+        }
     }
 
     /**
@@ -199,28 +176,28 @@ public class BoardTile {
     }
 
     /**
-     * Determines if this tile exists on the edge of the board.
-     * @return boolean
+     * Sets the letter multiplier for this tile
+     * @param mult integer
      */
-    public boolean isEdgeTile() {
-        return edgeTile;
+    public void setLetterMult(int mult) {
+        letterMult = mult;
     }
 
     /**
-     * Determines if this tile can be used to form a new word.
-     * @return boolean
+     * Sets the word multiplier for this tile
+     * @param mult integer
      */
-    public boolean isPlayableTile() {
-        if (this == null) return false;
-        return playableTile;
+    public void setWordMult(int mult) {
+        wordMult = mult;
     }
 
     /**
-     * Determines if this tile has a letter.
-     * @return boolean
+     * Gets the WordGraphNode that shares the
+     * same Coordinate object as this tile.
+     * @return WordGraphNode object
      */
-    public boolean isEmptyTile() {
-        return emptyTile;
+    public WordGraphNode getWordGraphNode() {
+        return wordGraphNode;
     }
 
     /**
@@ -272,6 +249,63 @@ public class BoardTile {
     }
 
     /**
+     * The up-adjacent tile to this one.
+     * @return Boardtile object
+     */
+    public BoardTile up() {
+        return up;
+    }
+
+    /**
+     * The right-adjacent tile to this one.
+     * @return Boardtile object
+     */
+    public BoardTile right() {
+        return right;
+    }
+
+    /**
+     * The down-adjacent tile to this one.
+     * @return Boardtile object
+     */
+    public BoardTile down() {
+        return down;
+    }
+
+    /**
+     * The left-adjacent tile to this one.
+     * @return Boardtile object
+     */
+    public BoardTile left() {
+        return left;
+    }
+
+    /**
+     * Determines if this tile exists on the edge of the board.
+     * @return boolean
+     */
+    public boolean isEdgeTile() {
+        return edgeTile;
+    }
+
+    /**
+     * Determines if this tile can be used to form a new word.
+     * @return boolean
+     */
+    public boolean isPlayableTile() {
+        if (this == null) return false;
+        return playableTile;
+    }
+
+    /**
+     * Determines if this tile has a letter.
+     * @return boolean
+     */
+    public boolean isEmptyTile() {
+        return emptyTile;
+    }
+
+    /**
      * Prints the contents of this tile.
      */
     public void printTile() {
@@ -288,22 +322,6 @@ public class BoardTile {
         else {
             System.out.print(".. ");
         }
-    }
-
-    /**
-     * Sets the letter multiplier for this tile
-     * @param mult integer
-     */
-    public void setLetterMult(int mult) {
-        letterMult = mult;
-    }
-
-    /**
-     * Sets the word multiplier for this tile
-     * @param mult integer
-     */
-    public void setWordMult(int mult) {
-        wordMult = mult;
     }
 
     @Override
