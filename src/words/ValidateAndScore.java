@@ -13,7 +13,6 @@ import dictionary.*;
 import javafx.util.Pair;
 
 import java.io.*;
-import java.lang.reflect.Array;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -104,6 +103,23 @@ public class ValidateAndScore {
 
                 BoardTile difference = compareBoards(originalBoard,resultBoard);
 
+                for (int x = 1; x <= origDimension; x++) {
+                    for (int y = 1; y <= origDimension; y++) {
+
+                        Pair<Integer, Integer> xy = new Pair<>(x,y);
+                        BoardTile origTile = originalBoard.boardTileAt
+                                (originalBoard.getCoordinate(xy));
+                        BoardTile resultTile = resultBoard.boardTileAt
+                                (resultBoard.getCoordinate(xy));
+
+                        if (!origTile.isEmptyTile() &&
+                                !resultTile.isEmptyTile()) {
+                            resultTile.setWordMult(1);
+                            resultTile.setLetterMult(1);
+                        }
+                    }
+                }
+
                 // IF NOTHING WAS PLAYED:
                 if (lettersPlayed == null && difference == null) {
                     System.out.println("play is empty");
@@ -124,7 +140,7 @@ public class ValidateAndScore {
                 BoardTile resultTile = resultBoard.boardTileAt(resultCoord);
 
                 boolean boardsMatch
-                        = compareBoards(originalBoard,resultBoard) == null;
+                        = difference == null;
                 boolean multMatch =
                         origTile.getLetterMult() == resultTile.getLetterMult()
                         && origTile.getWordMult() == resultTile.getWordMult();
@@ -322,7 +338,7 @@ public class ValidateAndScore {
         StringBuilder output = new StringBuilder("play is ");
 
         lettersPlayed.setValidWord();
-        originalBoard.legalMove(lettersPlayed);
+//        originalBoard.legalMove(lettersPlayed);
 
         // OUTPUT THE NEW WORD
         for (int i = 0; i < lettersPlayed.getLength(); i++) {
@@ -363,7 +379,7 @@ public class ValidateAndScore {
 
 
             System.out.println("score is " + score);
-//           System.out.println("\nDEBUG>> " + "aW size " +
+//            System.out.println("\nDEBUG>> " + "aW size " +
 //                    + originalBoard.getAllWords().size());
 //            System.out.println("\nDEBUG>> original words: " + originalBoard.getAllWords().size());
 //            originalBoard.printAllWords(originalBoard.getAllWords());
@@ -404,14 +420,13 @@ public class ValidateAndScore {
 
 
         // Identifying all words that should be scored
-        for (Word word : resultWords) {
-System.out.println("DEBUG>> original board contains " + word.getString() + ": " + origWords.contains(word));
+        for (Word word : resultBoard.getAllWords()) {
+//System.out.println("DEBUG>> original board contains " + word.getString() + ": " + origWords.contains(word));
             if (!origWords.contains(word)) newWords.add(word);
         }
        //resultBoard.getWordGraph().removePartialWords(resultBoard.getAllWords());
 //System.out.println("DEBUG>> ");
-System.out.println();
-resultBoard.printAllWords(newWords);
+//resultBoard.printAllWords(resultBoard.getAllWords());
 
         // Identifying all tiles that should be scored
 //        for (Word word : newWords) {
@@ -442,7 +457,7 @@ resultBoard.printAllWords(newWords);
 
 //System.out.println("       | lettersPlayed nodePointer(2): " + lettersPlayed.getNodePointers().get(2));
 
-
+        Set<Word> newSet = new HashSet<>(newWords);
 
         // Identifying multipliers
         for (BoardTile tile : newTiles) {
@@ -464,31 +479,43 @@ resultBoard.printAllWords(newWords);
         }
 
         // Calculating score
-        for (Word word : newWords) {
+        for (Word word : newSet) {
 
             int wordScore = 0;
 
-            for (WordGraphNode node : word.getNodePointers()) {
+//System.out.println("DEBUG>> " + word.getString());
 
+            for (WordGraphNode node : word.getNodePointers()) {
+//System.out.println("        char " + node.getLetter() + " LM:" + node.getBoardTile().getLetterMult() + " WM:" + node.getBoardTile().getWordMult());
                 BoardTile tile = node.getBoardTile();
 
                 wordScore += (tile.getScoreValue() * tile.getLetterMult());
+//System.out.println("        wordScore: " + wordScore);
+//System.out.println("        score: " + score);
 
                 tile.setLetterMult(1);
                 tile.setWordMult(1);
-            };
+            }
 
             if (wordsToDouble.contains(word) && wordsToTriple.contains(word)) {
                 score += (wordScore * 6);
+//                System.out.println("        cond1");
+//                System.out.println("        score: " + score);
             }
             else if (wordsToDouble.contains(word)) {
                 score += (wordScore * 2);
+//                System.out.println("        cond2");
+//                System.out.println("        score: " + score);
             }
             else if (wordsToTriple.contains(word)) {
                 score += (wordScore * 3);
+//                System.out.println("        cond3");
+//                System.out.println("        score: " + score);
             }
             else {
                 score += wordScore;
+//                System.out.println("        cond4");
+//                System.out.println("        score: " + score);
             }
         }
         return score;
