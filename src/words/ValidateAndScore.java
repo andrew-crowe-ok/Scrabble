@@ -13,22 +13,22 @@ import dictionary.*;
 import javafx.util.Pair;
 
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ValidateAndScore {
 
-    public static DictionaryLoader animalDict;
     public static DictionaryLoader dict;
-    public static DictionaryLoader enableDict;
-    public static DictionaryLoader sowpodsDict;
-    public static DictionaryLoader twl06Dict;
+//    public static DictionaryLoader animalDict;
+//    public static DictionaryLoader enableDict;
+//    public static DictionaryLoader sowpodsDict;
+//    public static DictionaryLoader twl06Dict;
 
-    private final static Path blank7 = Path.of("blankBoard7.txt");
-    private final static Path blank15 = Path.of("blankBoard15.txt");
-    private final static Path blank21 = Path.of("blankBoard21.txt");
-    private final static Path blankWWF = Path.of("blankBoardWWF.txt");
+    private static final String BLANK_BOARD_7_PATH = "/blankBoard7.txt";
+    private static final String BLANK_BOARD_15_PATH = "/blankBoard15.txt";
+    private static final String BLANK_BOARD_21_PATH = "/blankBoard21.txt";
+    private static final String BLANK_BOARD_WWF_PATH = "/blankBoardWWF.txt";
 
     private boolean originalBoard = true;
 
@@ -39,8 +39,13 @@ public class ValidateAndScore {
      */
     public static void main(String[] args) throws IOException {
 
+//        Scanner scanner = new Scanner(System.in);
+//        String line;
+//        String file = scanner.nextLine();
+        dict = new DictionaryLoader(args[0]);
+
         ValidateAndScore myProgram = new ValidateAndScore();
-        loadDictionary();
+//        loadDictionary();
         myProgram.start();
     }
 
@@ -54,11 +59,9 @@ public class ValidateAndScore {
         Board originalBoard;
         Board resultBoard;
 
-///////////// MUST BE CHANGED TO ACCEPT TESTS FROM STANDARD INPUT \\\\\\\\\\\\\\
         String line;
-        String file = scanner.nextLine();
 
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(System.in))) {
 
             while ((line = br.readLine()) != null) {
 
@@ -160,7 +163,7 @@ public class ValidateAndScore {
                     String issue = getIssueString(origTile, resultTile);
 
                     System.out.println("Incompatible boards: "
-                            + issue + coordStr + "\n");
+                            + issue + coordStr);
                 }
                 else {
                     outputResults(originalBoard, resultBoard, lettersPlayed);
@@ -206,11 +209,11 @@ public class ValidateAndScore {
      * Loads game dictionaries
      */
     public static void loadDictionary() {
-        animalDict = new DictionaryLoader("animals.txt");
+//        animalDict = new DictionaryLoader("animals.txt");
         dict = new DictionaryLoader("dictionary.txt");
-        enableDict = new DictionaryLoader("enable.txt");
-        sowpodsDict = new DictionaryLoader("sowpods.txt");
-        twl06Dict = new DictionaryLoader("twl06.txt");
+//        enableDict = new DictionaryLoader("enable.txt");
+//        sowpodsDict = new DictionaryLoader("sowpods.txt");
+//        twl06Dict = new DictionaryLoader("twl06.txt");
     }
 
     private ArrayList<BoardTile> getNewTiles
@@ -256,7 +259,7 @@ public class ValidateAndScore {
         board.updateBoard();
 
         if (originalBoard) {
-            System.out.println("original board:");
+            System.out.println("\noriginal board:");
             originalBoard = false;
         } else {
             System.out.println("result board:");
@@ -268,30 +271,19 @@ public class ValidateAndScore {
         board.linkTilesToGraphNodes();
     }
 
-    private List<String> readConfig(int dimension) {
+    private List<String> readConfig(int dimension) throws IOException {
 
-        List<String> fileArray = new ArrayList<>();
+        BoardLoader loader = new BoardLoader();
+        List<String> fileArray;
 
         if (dimension == 7) {
-            try (BufferedReader br = Files.newBufferedReader(blank7)) {
-                fileArray = br.lines().toList();
-            } catch (IOException e) {
-                System.out.println("Blank board 7 read error");
-            }
+            fileArray = loader.loadBoardTemplate(BLANK_BOARD_7_PATH);
         }
         else if (dimension == 21) {
-            try (BufferedReader br = Files.newBufferedReader(blank21)) {
-                fileArray = br.lines().toList();
-            } catch (IOException e) {
-                System.out.println("Blank board 21 read error");
-            }
+            fileArray = loader.loadBoardTemplate(BLANK_BOARD_21_PATH);
         }
         else {
-            try (BufferedReader br = Files.newBufferedReader(blank15)) {
-                fileArray = br.lines().toList();
-            } catch (IOException e) {
-                System.out.println("Blank board 15 read error");
-            }
+           fileArray = loader.loadBoardTemplate(BLANK_BOARD_15_PATH);
         }
 
         return fileArray;
@@ -368,7 +360,8 @@ public class ValidateAndScore {
         if (lettersPlayed.isValidWord() || (
             !lettersPlayed.isValidWord() &&
             resultBoard.checkPlayableTiles(lettersPlayed) &&
-            !sowpodsDict.validWord(lettersPlayed))) {
+            resultBoard.contiguous(lettersPlayed) &&
+            !dict.validWord(lettersPlayed))) {
 
             System.out.println("play is legal");
 
@@ -391,7 +384,7 @@ public class ValidateAndScore {
         else {
             System.out.println("play is not legal");
         }
-        System.out.println();
+//        System.out.println();
     }
 
     private int calculateScore
@@ -575,5 +568,23 @@ public class ValidateAndScore {
 
         BufferedReader br = new BufferedReader(new FileReader(boardConfig));
         return new Board(br, dimension);
+    }
+
+    private static class BoardLoader {
+
+        public List<String> loadBoardTemplate(String path) throws IOException {
+
+            InputStream inputStream
+                    = BoardLoader.class.getResourceAsStream(path);
+
+            if (inputStream == null) {
+                throw new IOException("error:  " + path );
+            }
+
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                    inputStream, StandardCharsets.UTF_8))) {
+                return br.lines().collect(Collectors.toList());
+            }
+        }
     }
 }

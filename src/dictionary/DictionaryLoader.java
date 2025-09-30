@@ -13,6 +13,8 @@ import boards.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 
 public class DictionaryLoader {
 
@@ -26,17 +28,24 @@ public class DictionaryLoader {
 
         dictionaryTrie = new DictionaryTrie();
 
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            String line;
+        try {
 
-            while ((line = br.readLine()) != null) {
-                String word = line.trim().toUpperCase();
-                if (!word.isEmpty()) {
-                    dictionaryTrie.insert(word);
+            Path path = Path.of(file);
+
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                String line;
+
+                while ((line = br.readLine()) != null) {
+                    String word = line.trim().toUpperCase();
+                    if (!word.isEmpty()) {
+                        dictionaryTrie.insert(word);
+                    }
                 }
+            } catch (InvalidPathException | IOException e) {
+                System.err.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.err.println(e.getMessage());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 

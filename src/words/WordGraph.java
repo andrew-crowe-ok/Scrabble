@@ -123,7 +123,7 @@ public class WordGraph {
             allValidWords.add(word);
 //            removePartialWords(allValidWords);
         }
-        else if (ValidateAndScore.sowpodsDict.validWord(word) &&
+        else if (ValidateAndScore.dict.validWord(word) &&
                 !board.checkPlayableTiles(word)) {
             allWords.add(word);
         }
@@ -206,7 +206,7 @@ public class WordGraph {
             allValidWords.add(word);
 //            removePartialWords(allValidWords);
         }
-        else if (ValidateAndScore.sowpodsDict.validWord(word) &&
+        else if (ValidateAndScore.dict.validWord(word) &&
                 !board.checkPlayableTiles(word)) {
             allWords.add(word);
         }

@@ -409,7 +409,9 @@ public class Board {
     public boolean legalMove(Word word) {
 
         boolean cpt = checkPlayableTiles(word);
-        boolean vw = ValidateAndScore.sowpodsDict.validWord(word);
+        boolean vw = ValidateAndScore.dict.validWord(word);
+        boolean contiguous = contiguous(word);
+
         // boolean iet = !centerTile.isEmptyTile();
 
 //        System.out.println("DEBUG Board.validateWord : " + this);
@@ -417,7 +419,45 @@ public class Board {
 //                + cpt);
 //        System.out.println("      " + word.getString() + ": vDictW: "
 //                + vw + "\n");
-        return cpt && vw;
+
+//        System.out.println("DEBUG>> " + word.getString() + " contiguous: " + contiguous);
+        return cpt && vw && contiguous;
+    }
+
+    /**
+     * Ensures that the letters played are all in the same
+     * row or column and that no empty tiles exist between them
+     * @param word Word object
+     * @return boolean
+     */
+    public boolean contiguous(Word word) {
+        ArrayList<WordGraphNode> nodes = word.getNodePointers();
+        BoardTile tile = nodes.getFirst().getBoardTile();
+        BoardTile endTile = nodes.getLast().getBoardTile();
+
+//        System.out.println("DEBUG>> first, last :  " + word.getBegin().x()  + ", " + word.getEnd().x());
+        if (word.getBegin().y() == word.getEnd().y()) {
+            while (tile.right() != endTile && tile.right() != null) {
+//                System.out.println("DEBUG>> rightTile " + tile.right().getLetter());
+                if (tile.right().isEmptyTile()) {
+                    return false;
+                }
+                tile = tile.right();
+            }
+            return true;
+        }
+        else if (word.getBegin().x() == word.getEnd().x()) {
+            while (tile.down() != endTile && tile.down() != null) {
+                if (tile.down().isEmptyTile()) {
+                    return false;
+                }
+                tile = tile.down();
+            }
+            return true;
+        }
+        else {
+            return false;
+        }
     }
 
     /**
