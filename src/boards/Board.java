@@ -511,10 +511,10 @@ public class Board {
      * Iterates through the board and sets each BoardTile's adjacent BoardTiles
      */
     public void setAllAdjacents() {
-        for (int i = 0; i < dimension; i++) {
-            for (int j = 0; j < dimension; j++) {
+        for (int i = 1; i <= dimension; i++) {
+            for (int j = 1; j <= dimension; j++) {
 
-                Pair<Integer,Integer> xy = new Pair<>(i + 1, j +1);
+                Pair<Integer,Integer> xy = new Pair<>(i, j);
 
                 boardTileAt(getCoordinate(xy)).setAdjacents();
             }

@@ -54,14 +54,15 @@ public class ValidateAndScore {
      * @throws IOException for reading input file
      */
     public void start() throws IOException {
-        Scanner scanner = new Scanner(System.in);
+//        Scanner scanner = new Scanner(System.in);
         Board testInputBoard;
         Board originalBoard;
         Board resultBoard;
 
         String line;
 
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(System.in))) {
+        try (BufferedReader br
+                     = new BufferedReader(new InputStreamReader(System.in))) {
 
             while ((line = br.readLine()) != null) {
 
@@ -271,7 +272,7 @@ public class ValidateAndScore {
         board.linkTilesToGraphNodes();
     }
 
-    private List<String> readConfig(int dimension) throws IOException {
+    public List<String> readConfig(int dimension) throws IOException {
 
         BoardLoader loader = new BoardLoader();
         List<String> fileArray;
@@ -289,7 +290,7 @@ public class ValidateAndScore {
         return fileArray;
     }
 
-    private void copyBoardLetters(Board copyTo, Board copyFrom, int dimension) {
+    public void copyBoardLetters(Board copyTo, Board copyFrom, int dimension) {
         for (int i = 0; i < dimension; i++) {
             for (int j = 0; j < dimension; j++) {
 
