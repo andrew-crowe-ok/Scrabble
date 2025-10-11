@@ -101,55 +101,87 @@ public class BoardTile {
         this.wordGraphNode = wordGraph.getNodeAt(coordinate);
     }
 
+    public void setAdjacents() {
+
+        int dimension = board.getDimension();
+
+        if (x > 1) {
+            setLeft();
+        }
+        if (x < dimension) {
+            setRight();
+        }
+        if (y > 1) {
+            setDown();
+        }
+        if (y < dimension) {
+            setUp();
+        }
+    }
+
     /**
      * Set the adjacent tiles.
      */
-    public void setAdjacents() {
-        if (edgeTile) {
-            if (left == null) {
-                if (down ==  null) {
-                    setUp();
-                }
-                else if (up == null) {
-                    setDown();
-                }
-                else {
-                    setUp();
-                    setDown();
-                }
-                setRight();
-            }
-            else if (right == null) {
-                if (down == null) {
-                    setUp();
-                }
-                else if (up == null) {
-                    setDown();
-                }
-                else {
-                    setUp();
-                    setDown();
-                }
-                setLeft();
-            }
-            else if (down == null) {
-                setUp();
-                setLeft();
-                setRight();
-            }
-            else if (up == null) {
-                setDown();
-                setLeft();
-                setRight();
-            }
-        }
-        else {
-            setUp();
-            setRight();
-            setDown();
-            setLeft();
-        }
-    }
+//    public void setAdjacents() {
+//
+//        Boolean debug = false;
+//
+//        if (this.getCoordinate().x() == 1) {
+//            debug = true;
+//            System.out.println("DEBUG>> SetAdj :: " + this.getCoordinate());
+//        }
+//
+//        if (debug) System.out.println("DEBUG>>   SetAdj :: edgeTile " + edgeTile);
+//        if (edgeTile) {
+//            if (left == null) {
+//                if (debug) System.out.println("DEBUG>>   SetAdj :: if left null");
+//                if (down ==  null) {
+//                    setUp();
+//                }
+//                else if (up == null) {
+//                    setDown();
+//                }
+//                else {
+//                    setUp();
+//                    setDown();
+//                }
+//                setRight();
+//            }
+//            else if (right == null) {
+//                if (debug) System.out.println("DEBUG>>   SetAdj :: elif right null");
+//                if (down == null) {
+//                    setUp();
+//                }
+//                else if (up == null) {
+//                    setDown();
+//                }
+//                else {
+//                    setUp();
+//                    setDown();
+//                }
+//                setLeft();
+//            }
+//            else if (down == null) {
+//                if (debug) System.out.println("DEBUG>>   SetAdj :: elif down null");
+//                setUp();
+//                setLeft();
+//                setRight();
+//            }
+//            else if (up == null) {
+//                if (debug) System.out.println("DEBUG>>   SetAdj :: elif up null");
+//                setDown();
+//                setLeft();
+//                setRight();
+//            }
+//        }
+//        else {
+//            if (debug) System.out.println("DEBUG>>   SetAdj :: else");
+//            setUp();
+//            setRight();
+//            setDown();
+//            setLeft();
+//        }
+//    }
 
     /**
      * Set the WordGraph that this tile belongs to.

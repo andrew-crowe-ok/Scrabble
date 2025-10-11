@@ -10,6 +10,7 @@ package boards;
 
 import javafx.util.Pair;
 import words.*;
+import words.ValidateAndScore;
 
 import java.io.BufferedReader;
 import java.io.IOException;

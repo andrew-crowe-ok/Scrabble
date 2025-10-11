@@ -31,8 +31,10 @@ public class WordSolver {
     public static void main(String[] args) throws IOException {
 
         dict = new DictionaryLoader("sowpods.txt");
+//        dict = new DictionaryLoader(args[0]);
 
         WordSolver solver = new WordSolver();
+
         ValidateAndScore.dict = dict;
 
         solver.start();
@@ -279,7 +281,7 @@ public class WordSolver {
 
                 if (tray.contains(nextLetter)) {
 
-                    tray.remove(Character.valueOf(nextLetter));
+                    tray.remove(nextLetter);
 
                     findUpParts(prefix + nextLetter, nextNode, tile, tray,
                             crosschecks, allValidMoves, board,limit - 1);
@@ -610,34 +612,46 @@ public class WordSolver {
                 Pair<Integer,Integer> xy = new Pair<>(i, j);
                 BoardTile tile = board.boardTileAt(board.getCoordinate(xy));
 
+                if (j == 7) {
+                    System.out.println("DEBUG>> " + tile.getCoordinate() +
+                    " UP " + (tile.up() == null)
+                    + " RIGHT " + (tile.right() == null) + " DOWN " +
+                    (tile.down() == null) + " LEFT " + (tile.left() == null));
+                }
+
                 if (tile.isEmptyTile()) {
+
                     if (tile.up() != null &&
                         tile.up().isPlayableTile())
                     {
                         anchors.add(tile);
-                        System.out.println("DEBUG>> ANCHOR FOUND AT " +
-                                tile.getCoordinate().toString());
+//                        System.out.println("DEBUG>> UP PLAYABLE" +
+//                                "\n        ANCHOR FOUND AT " +
+//                                tile.getCoordinate().toString());
                     }
                     else if (tile.right() != null &&
                              tile.right().isPlayableTile())
                     {
                         anchors.add(tile);
-                        System.out.println("DEBUG>> ANCHOR FOUND AT " +
-                                tile.getCoordinate().toString());
+//                        System.out.println("DEBUG>> RIGHT PLAYABLE" +
+//                                "\n        ANCHOR FOUND AT " +
+//                                tile.getCoordinate().toString());
                     }
                     else if (tile.down() != null &&
                              tile.down().isPlayableTile())
                     {
                         anchors.add(tile);
-                        System.out.println("DEBUG>> ANCHOR FOUND AT " +
-                                tile.getCoordinate().toString());
+//                        System.out.println("DEBUG>> DOWN PLAYABLE" +
+//                                "\n        ANCHOR FOUND AT " +
+//                                tile.getCoordinate().toString());
                     }
                     else if (tile.left() != null &&
                              tile.left().isPlayableTile())
                     {
                         anchors.add(tile);
-                        System.out.println("DEBUG>> ANCHOR FOUND AT " +
-                                tile.getCoordinate().toString());
+//                        System.out.println("DEBUG>> LEFT PLAYABLE" +
+//                                "\n        ANCHOR FOUND AT " +
+//                                tile.getCoordinate().toString());
                     }
                 }
             }
