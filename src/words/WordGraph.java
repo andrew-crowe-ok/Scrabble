@@ -32,6 +32,35 @@ public class WordGraph {
         this.root = new WordGraphNode(board,this,center.getCoordinate());
     }
 
+    // Copy constructor
+    public WordGraph(WordGraph other, Board newBoard) {
+
+        this.board = newBoard;
+        this.containsInvalidWord = other.containsInvalidWord;
+
+        for (Map.Entry<Coordinate, WordGraphNode>
+                entry : other.vertices.entrySet())
+        {
+            Coordinate newCoord = newBoard.getCoordinate
+                    (new Pair<>(entry.getKey().x(), entry.getKey().y()));
+
+            this.vertices.put(newCoord, new WordGraphNode(entry.getValue(),
+                    newBoard, this, newCoord));
+        }
+
+        this.root = this.vertices.get(newBoard.getCenter().getCoordinate());
+
+        for (Word word : other.allWords) {
+            this.allWords.add(new Word(word, newBoard));
+        }
+
+        for (Word word : other.allValidWords) {
+            this.allValidWords.add(new Word(word, newBoard));
+        }
+
+        this.setAllAdjacents();
+    }
+
     /**
      * Determines the beginning and ending Coordinates of each letter in
      * a Word and instantiates a WordGraphNode at each Coordinate.

@@ -38,6 +38,18 @@ public class WordGraphNode {
         this.boardTile = board.boardTileAt(vertex);
     }
 
+    // Copy constructor
+    public WordGraphNode(WordGraphNode other, Board newBoard, WordGraph newGraph, Coordinate newCoordinate) {
+        this.endOfWord = other.endOfWord;
+        this.startOfWord = other.startOfWord;
+        this.newestTile = other.newestTile;
+        this.letter = other.letter;
+        this.boardTile = newBoard.boardTileAt(newCoordinate);
+        this.coordinate = newCoordinate;
+        this.graph = newGraph;
+        this.board = newBoard;
+    }
+
     /**
      * Find the distance from this node to each edge of the board.
      * @param board Board whose graph this node belongs to.

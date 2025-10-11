@@ -206,72 +206,6 @@ public class ValidateAndScore {
         return null;
     }
 
-    /**
-     * Loads game dictionaries
-     */
-    public static void loadDictionary() {
-//        animalDict = new DictionaryLoader("animals.txt");
-        dict = new DictionaryLoader("dictionary.txt");
-//        enableDict = new DictionaryLoader("enable.txt");
-//        sowpodsDict = new DictionaryLoader("sowpods.txt");
-//        twl06Dict = new DictionaryLoader("twl06.txt");
-    }
-
-    private ArrayList<BoardTile> getNewTiles
-            (Board originalBoard, Board resultBoard, int dimension) {
-
-        ArrayList<BoardTile> newTiles = new ArrayList<>();
-
-        // ITERATES THROUGH THE BOARD, ONE BOARDTILE AT A TIME, FROM TOP LEFT
-        // CORNER, LEFT TO RIGHT, ROW BY ROW. USES BOARDTILE EMPTY BOOLEAN TO
-        // COMPARE AND IDENTIFY THE TILES THAT ARE DIFFERENT BETWEEN BOARDS
-        for (int y = 1; y <= dimension; y++) {
-            for (int x = 1; x <= dimension; x++) {
-
-                Coordinate currentCoord = originalBoard.getCoordinate
-                        (new Pair<>(x, y));
-                boolean firstTileEmpty =
-                        originalBoard.boardTileAt(currentCoord).isEmptyTile();
-                boolean secondTileEmpty =
-                        resultBoard.boardTileAt(currentCoord).isEmptyTile();
-
-                // BOARDTILE COMPARISON
-                if (firstTileEmpty && !secondTileEmpty) {
-                    BoardTile tile = resultBoard.boardTileAt(currentCoord);
-                    newTiles.add(tile);
-                    //node.notNew();
-                }
-            }
-        }
-
-
-        if (newTiles.isEmpty()) return null;
-
-        // IF THE WORD IS VERTICAL, REVERSE THE LIST ORDER
-        if (newTiles.getFirst().getCoordinate().x() ==
-                newTiles.getLast().getCoordinate().x()) {
-            Collections.reverse(newTiles);
-        }
-        return newTiles;
-    }
-
-    private void boardSetup(Board board) {
-
-        board.updateBoard();
-
-        if (originalBoard) {
-            System.out.println("\noriginal board:");
-            originalBoard = false;
-        } else {
-            System.out.println("result board:");
-            originalBoard = true;
-        }
-
-        board.printBoard();
-        board.setAllAdjacents();
-        board.linkTilesToGraphNodes();
-    }
-
     public List<String> readConfig(int dimension) throws IOException {
 
         BoardLoader loader = new BoardLoader();
@@ -284,7 +218,7 @@ public class ValidateAndScore {
             fileArray = loader.loadBoardTemplate(BLANK_BOARD_21_PATH);
         }
         else {
-           fileArray = loader.loadBoardTemplate(BLANK_BOARD_15_PATH);
+            fileArray = loader.loadBoardTemplate(BLANK_BOARD_15_PATH);
         }
 
         return fileArray;
@@ -317,78 +251,7 @@ public class ValidateAndScore {
         }
     }
 
-    private void outputResults
-            (Board originalBoard, Board resultBoard,
-             ArrayList<BoardTile> lettersTiles)
-    {
-
-
-        Word lettersPlayed = boardTilesToWord(lettersTiles);
-        resultBoard.getWordGraph().insert(lettersTiles, lettersPlayed);
-
-//      System.out.println("DEBUG VAS.outputResults " + lettersPlayed.getString());
-
-        StringBuilder output = new StringBuilder("play is ");
-
-        lettersPlayed.setValidWord();
-//        originalBoard.legalMove(lettersPlayed);
-
-        // OUTPUT THE NEW WORD
-        for (int i = 0; i < lettersPlayed.getLength(); i++) {
-            String coordinate;
-            Character letter = lettersPlayed.getCharArray()[i];
-            Coordinate thisCoord = lettersPlayed.getNodePointers()
-                    .get(i).getCoordinate();
-
-            int adjustedX = (originalBoard.getDimension() - thisCoord.y());
-            int adjustedY = (thisCoord.x() - 1);
-
-            if (i == lettersPlayed.getLength() - 1) {
-                coordinate = "(" + adjustedX + ", "
-                        + adjustedY + ") ";
-            }
-            else {
-                coordinate = "(" + adjustedX + ", "
-                        + adjustedY + "), ";
-            }
-
-            output.append(letter).append(" at ").append(coordinate);
-        }
-
-        //System.out.println(bool);
-        System.out.println(output);
-
-        if (lettersPlayed.isValidWord() || (
-            !lettersPlayed.isValidWord() &&
-            resultBoard.checkPlayableTiles(lettersPlayed) &&
-            resultBoard.contiguous(lettersPlayed) &&
-            !dict.validWord(lettersPlayed))) {
-
-            System.out.println("play is legal");
-
-
-            resultBoard.linkTilesToGraphNodes();
-            int score
-                    = calculateScore(originalBoard, resultBoard, lettersPlayed);
-
-
-            System.out.println("score is " + score);
-//            System.out.println("\nDEBUG>> " + "aW size " +
-//                    + originalBoard.getAllWords().size());
-//            System.out.println("\nDEBUG>> original words: " + originalBoard.getAllWords().size());
-//            originalBoard.printAllWords(originalBoard.getAllWords());
-//            System.out.println("\n      | " + "aW size " +
-//                     resultBoard.getAllValidWords().size());
-//            System.out.println("        result words: " + resultBoard.getAllWords().size());
-//            resultBoard.printAllWords(resultBoard.getAllWords());
-        }
-        else {
-            System.out.println("play is not legal");
-        }
-//        System.out.println();
-    }
-
-    private int calculateScore
+    public int calculateScore
             (Board origBoard, Board resultBoard, Word lettersPlayed) {
 
         int score = 0;
@@ -418,7 +281,7 @@ public class ValidateAndScore {
 //System.out.println("DEBUG>> original board contains " + word.getString() + ": " + origWords.contains(word));
             if (!origWords.contains(word)) newWords.add(word);
         }
-       //resultBoard.getWordGraph().removePartialWords(resultBoard.getAllWords());
+        //resultBoard.getWordGraph().removePartialWords(resultBoard.getAllWords());
 //System.out.println("DEBUG>> ");
 //resultBoard.printAllWords(resultBoard.getAllWords());
 
@@ -513,6 +376,142 @@ public class ValidateAndScore {
             }
         }
         return score;
+    }
+
+    /**
+     * Loads game dictionaries
+     */
+    public static void loadDictionary() {
+//        animalDict = new DictionaryLoader("animals.txt");
+        dict = new DictionaryLoader("dictionary.txt");
+//        enableDict = new DictionaryLoader("enable.txt");
+//        sowpodsDict = new DictionaryLoader("sowpods.txt");
+//        twl06Dict = new DictionaryLoader("twl06.txt");
+    }
+
+    private ArrayList<BoardTile> getNewTiles
+            (Board originalBoard, Board resultBoard, int dimension) {
+
+        ArrayList<BoardTile> newTiles = new ArrayList<>();
+
+        // ITERATES THROUGH THE BOARD, ONE BOARDTILE AT A TIME, FROM TOP LEFT
+        // CORNER, LEFT TO RIGHT, ROW BY ROW. USES BOARDTILE EMPTY BOOLEAN TO
+        // COMPARE AND IDENTIFY THE TILES THAT ARE DIFFERENT BETWEEN BOARDS
+        for (int y = 1; y <= dimension; y++) {
+            for (int x = 1; x <= dimension; x++) {
+
+                Coordinate currentCoord = originalBoard.getCoordinate
+                        (new Pair<>(x, y));
+                boolean firstTileEmpty =
+                        originalBoard.boardTileAt(currentCoord).isEmptyTile();
+                boolean secondTileEmpty =
+                        resultBoard.boardTileAt(currentCoord).isEmptyTile();
+
+                // BOARDTILE COMPARISON
+                if (firstTileEmpty && !secondTileEmpty) {
+                    BoardTile tile = resultBoard.boardTileAt(currentCoord);
+                    newTiles.add(tile);
+                    //node.notNew();
+                }
+            }
+        }
+
+
+        if (newTiles.isEmpty()) return null;
+
+        // IF THE WORD IS VERTICAL, REVERSE THE LIST ORDER
+        if (newTiles.getFirst().getCoordinate().x() ==
+                newTiles.getLast().getCoordinate().x()) {
+            Collections.reverse(newTiles);
+        }
+        return newTiles;
+    }
+
+    private void boardSetup(Board board) {
+
+        board.updateBoard();
+
+        if (originalBoard) {
+            System.out.println("\noriginal board:");
+            originalBoard = false;
+        } else {
+            System.out.println("result board:");
+            originalBoard = true;
+        }
+
+        board.printBoard();
+        board.setAllAdjacents();
+        board.linkTilesToGraphNodes();
+    }
+
+    private void outputResults
+    (Board originalBoard, Board resultBoard, ArrayList<BoardTile> lettersTiles)
+    {
+
+
+        Word lettersPlayed = boardTilesToWord(lettersTiles);
+        resultBoard.getWordGraph().insert(lettersTiles, lettersPlayed);
+
+//      System.out.println("DEBUG VAS.outputResults " + lettersPlayed.getString());
+
+        StringBuilder output = new StringBuilder("play is ");
+
+        lettersPlayed.setValidWord();
+//        originalBoard.legalMove(lettersPlayed);
+
+        // OUTPUT THE NEW WORD
+        for (int i = 0; i < lettersPlayed.getLength(); i++) {
+            String coordinate;
+            Character letter = lettersPlayed.getCharArray()[i];
+            Coordinate thisCoord = lettersPlayed.getNodePointers()
+                    .get(i).getCoordinate();
+
+            int adjustedX = (originalBoard.getDimension() - thisCoord.y());
+            int adjustedY = (thisCoord.x() - 1);
+
+            if (i == lettersPlayed.getLength() - 1) {
+                coordinate = "(" + adjustedX + ", "
+                        + adjustedY + ") ";
+            }
+            else {
+                coordinate = "(" + adjustedX + ", "
+                        + adjustedY + "), ";
+            }
+
+            output.append(letter).append(" at ").append(coordinate);
+        }
+
+        //System.out.println(bool);
+        System.out.println(output);
+
+        if (lettersPlayed.isValidWord() || (
+            !lettersPlayed.isValidWord() &&
+            resultBoard.checkPlayableTiles(lettersPlayed) &&
+            resultBoard.contiguous(lettersPlayed) &&
+            !dict.validWord(lettersPlayed))) {
+
+            System.out.println("play is legal");
+
+
+            resultBoard.linkTilesToGraphNodes();
+            int score
+                    = calculateScore(originalBoard, resultBoard, lettersPlayed);
+
+
+            System.out.println("score is " + score);
+//            System.out.println("\nDEBUG>> " + "aW size " +
+//                    + originalBoard.getAllWords().size());
+//            System.out.println("\nDEBUG>> original words: " + originalBoard.getAllWords().size());
+//            originalBoard.printAllWords(originalBoard.getAllWords());
+//            System.out.println("\n      | " + "aW size " +
+//                     resultBoard.getAllValidWords().size());
+//            System.out.println("        result words: " + resultBoard.getAllWords().size());
+//            resultBoard.printAllWords(resultBoard.getAllWords());
+        }
+        else {
+            System.out.println("play is not legal");
+        }
+//        System.out.println();
     }
 
     private String getIssueString(BoardTile origTile, BoardTile resultTile) {

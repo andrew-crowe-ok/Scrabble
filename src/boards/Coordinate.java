@@ -21,6 +21,13 @@ public final class Coordinate {
         this.boardSize = boardSize;
     }
 
+    // Copy constructor
+    public Coordinate(Coordinate other) {
+        this.x = other.x;
+        this.y = other.y;
+        this.boardSize = other.boardSize;
+    }
+
     public int x() {
         return x;
     }

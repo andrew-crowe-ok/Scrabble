@@ -13,6 +13,7 @@ package words;
 import boards.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Objects;
 
 public class Word {
@@ -21,6 +22,7 @@ public class Word {
     private final Character[] word;
     private final Board board;
     private final int length;
+    private int scoreVal = 0;
     private final Coordinate begin;
     private final Coordinate end;
     private final Orientation orientation;
@@ -39,6 +41,23 @@ public class Word {
             this.orientation = Orientation.HORIZONTAL;
         } else {
             this.orientation = Orientation.VERTICAL;
+        }
+    }
+
+    // Copy constructor
+    public Word(Word other, Board newBoard) {
+        this.word = Arrays.copyOf(other.word, other.word.length);
+        this.board = newBoard;
+        this.length = other.length;
+        this.scoreVal = other.scoreVal;
+        this.begin = new Coordinate(other.begin);
+        this.end = new Coordinate(other.end);
+        this.orientation = other.orientation;
+        this.validWord = other.validWord;
+
+        for (WordGraphNode node : other.nodePointers) {
+            this.nodePointers.add
+                (newBoard.getWordGraph().getNodeAt(node.getCoordinate()));
         }
     }
 
@@ -103,6 +122,10 @@ public class Word {
         return orientation;
     }
 
+    public int getScoreVal() {
+        return this.scoreVal;
+    }
+
     /**
      * Determines if this is a valid dictionary word.
      * @return boolean
@@ -119,6 +142,10 @@ public class Word {
         validWord = board.legalMove(this);
 //      if (!validWord) board.getWordGraph().containsInvalidWord();
         if (validWord) board.setPlayableTiles(this);
+    }
+
+    public void setScoreVal(int scoreVal) {
+        this.scoreVal = scoreVal;
     }
 
     @Override

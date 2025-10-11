@@ -59,13 +59,7 @@ public class DictionaryTrie {
         return findNode(prefix) != null;
     }
 
-    private List<String> getAllWords() {
-        List<String> words = new ArrayList<>();
-        collectWords(root, "", words);
-        return words;
-    }
-
-    private TrieNode findNode(String str) {
+    protected TrieNode findNode(String str) {
         TrieNode current = root;
         for (char ch : str.toCharArray()) {
             TrieNode node = current.getChildren().get(ch);
@@ -77,8 +71,13 @@ public class DictionaryTrie {
         return current;
     }
 
+    protected TrieNode getRoot() {
+        return this.root;
+    }
+
     private void collectWords
-            (TrieNode node, String prefix, List<String> words) {
+            (TrieNode node, String prefix, List<String> words)
+    {
         if (node.isEndOfWord()) {
             words.add(prefix);
         }
@@ -88,5 +87,11 @@ public class DictionaryTrie {
                 collectWords(entry.getValue(),
                 prefix + entry.getKey(), words);
         }
+    }
+
+    private List<String> getAllWords() {
+        List<String> words = new ArrayList<>();
+        collectWords(root, "", words);
+        return words;
     }
 }

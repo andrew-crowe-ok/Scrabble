@@ -24,7 +24,7 @@ public class TrieNode {
     }
 
     /**
-     * Contains all child noes
+     * Contains all child nodes
      * @return TreeMap
      */
     public Map<Character, TrieNode> getChildren() {

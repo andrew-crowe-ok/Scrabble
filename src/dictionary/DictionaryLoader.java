@@ -15,6 +15,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.*;
 
 public class DictionaryLoader {
 
@@ -65,5 +66,13 @@ public class DictionaryLoader {
      */
     public boolean validWord(String word) {
         return dictionaryTrie.search(word.toUpperCase());
+    }
+
+    public TrieNode findNode(String prefix) {
+        return dictionaryTrie.findNode(prefix);
+    }
+
+    public TrieNode getTrieRoot() {
+        return dictionaryTrie.getRoot();
     }
 }

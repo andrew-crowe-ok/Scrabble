@@ -77,6 +77,23 @@ public class BoardTile {
         }
     }
 
+    //Copy constructor
+    public BoardTile
+    (BoardTile other, Board newBoard, Coordinate newCoordinate)
+    {
+        this.edgeTile = other.edgeTile;
+        this.playableTile = other.playableTile;
+        this.emptyTile = other.emptyTile;
+        this.letter = other.letter;
+        this.wordMult = other.wordMult;
+        this.letterMult = other.letterMult;
+        this.scoreValue = other.scoreValue;
+        this.board = newBoard;
+        this.x = other.x;
+        this.y = other.y;
+        this.coordinate = newCoordinate;
+    }
+
     /**
      * Set the WordGraphNode that this tile belongs to.
      */
@@ -189,6 +206,24 @@ public class BoardTile {
      */
     public void setWordMult(int mult) {
         wordMult = mult;
+    }
+
+    /**
+     * Find the distance from this tile to each edge of the board.
+     * @return int[4] containing distances in
+     * order from 0-3, up, right, left, down.
+     */
+    public int[] getDistanceToEdges() {
+
+        int dimension = board.getDimension();
+        int distanceUp = dimension - this.getCoordinate().y();
+        int distanceRight = dimension - this.getCoordinate().x();
+        int distanceDown = dimension
+                - (dimension - this.getCoordinate().y());
+        int distanceLeft = dimension
+                - (dimension - this.getCoordinate().x());
+
+        return new int[] {distanceUp,distanceRight,distanceDown,distanceLeft};
     }
 
     /**
@@ -362,7 +397,8 @@ public class BoardTile {
 
     // for debug
     private void printCoordinate() {
-        String coordinate = " (" + this.coordinate.x() + "," + this.coordinate.y() + ") ";
+        String coordinate
+                = " (" + this.coordinate.x() + "," + this.coordinate.y() + ") ";
         System.out.printf("%10s", coordinate);
     }
 }

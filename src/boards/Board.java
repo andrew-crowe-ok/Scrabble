@@ -18,14 +18,14 @@ import java.util.regex.Pattern;
 
 public class Board {
 
-    private final Map<Coordinate, BoardTile>
+    private Map<Coordinate, BoardTile>
             boardTileMap = new HashMap<>();
-    private final Map<Pair<Integer, Integer>, Coordinate>
+    private Map<Pair<Integer, Integer>, Coordinate>
             coordinates = new HashMap<>();
-    private final List<ArrayList<BoardTile>> boardRows;
-    private final WordGraph wordGraph;
-    private final BoardTile centerTile;
-    private final int dimension;
+    private List<ArrayList<BoardTile>> boardRows;
+    private WordGraph wordGraph;
+    private BoardTile centerTile;
+    private int dimension;
 
 
     // Constructor
@@ -317,6 +317,50 @@ public class Board {
         // THE WORDGRAPH. THE WORDGRAPH TRACKS WORDS PLAYED AND ASSIGNS
         // COORDINATE OBJECTS TO EACH CHARACTER OF THE WORD.
         updateBoard();
+    }
+
+    // Copy constructor
+    public Board(Board other) {
+
+        this.dimension = other.dimension;
+        this.coordinates = new HashMap<>();
+        this.boardTileMap = new HashMap<>();
+        this.boardRows = new ArrayList<>();
+
+        for (Map.Entry<Pair<Integer, Integer>, Coordinate>
+                entry : other.coordinates.entrySet())
+        {
+            this.coordinates.put(entry.getKey(),
+                    new Coordinate(entry.getValue()));
+        }
+
+        for (int i = 0; i < other.boardRows.size(); i++) {
+            ArrayList<BoardTile> row = other.boardRows.get(i);
+            ArrayList<BoardTile> newRow = new ArrayList<>();
+
+            for (BoardTile tile : row) {
+
+                Coordinate newCoord
+                    = this.getCoordinate(new Pair<>
+                        (tile.getCoordinate().x(), tile.getCoordinate().y()));
+
+                BoardTile newTile
+                        = new BoardTile(tile, this, newCoord);
+
+                this.boardTileMap.put(newCoord, newTile);
+                newRow.add(newTile);
+            }
+            this.boardRows.add(newRow);
+        }
+
+        int centerXY = (dimension / 2) + 1;
+        this.centerTile
+                = this.boardTileAt(this.getCoordinate(new Pair<>
+                    (centerXY, centerXY)));
+
+        this.setAllAdjacents();
+        this.wordGraph = new WordGraph(other.wordGraph, this);
+        this.linkTilesToGraphNodes();
     }
 
     /**
