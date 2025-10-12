@@ -116,11 +116,14 @@ public class BoardTile {
     /**
      * Set the WordGraphNode that this tile belongs to.
      */
-    public void linkWordGraphNode() {
+    protected void linkWordGraphNode() {
         this.wordGraphNode = wordGraph.getNodeAt(coordinate);
     }
 
-    public void setAdjacents() {
+    /**
+     * Sets all adjacent tiles for this tile.
+     */
+    protected void setAdjacents() {
 
         int dimension = board.getDimension();
 
@@ -149,73 +152,9 @@ public class BoardTile {
     }
 
     /**
-     * Set the adjacent tiles.
-     */
-//    public void setAdjacents() {
-//
-//        Boolean debug = false;
-//
-//        if (this.getCoordinate().x() == 1) {
-//            debug = true;
-//            System.out.println("DEBUG>> SetAdj :: " + this.getCoordinate());
-//        }
-//
-//        if (debug) System.out.println("DEBUG>>   SetAdj :: edgeTile " + edgeTile);
-//        if (edgeTile) {
-//            if (left == null) {
-//                if (debug) System.out.println("DEBUG>>   SetAdj :: if left null");
-//                if (down ==  null) {
-//                    setUp();
-//                }
-//                else if (up == null) {
-//                    setDown();
-//                }
-//                else {
-//                    setUp();
-//                    setDown();
-//                }
-//                setRight();
-//            }
-//            else if (right == null) {
-//                if (debug) System.out.println("DEBUG>>   SetAdj :: elif right null");
-//                if (down == null) {
-//                    setUp();
-//                }
-//                else if (up == null) {
-//                    setDown();
-//                }
-//                else {
-//                    setUp();
-//                    setDown();
-//                }
-//                setLeft();
-//            }
-//            else if (down == null) {
-//                if (debug) System.out.println("DEBUG>>   SetAdj :: elif down null");
-//                setUp();
-//                setLeft();
-//                setRight();
-//            }
-//            else if (up == null) {
-//                if (debug) System.out.println("DEBUG>>   SetAdj :: elif up null");
-//                setDown();
-//                setLeft();
-//                setRight();
-//            }
-//        }
-//        else {
-//            if (debug) System.out.println("DEBUG>>   SetAdj :: else");
-//            setUp();
-//            setRight();
-//            setDown();
-//            setLeft();
-//        }
-//    }
-
-    /**
      * Set the WordGraph that this tile belongs to.
      */
-    public void setWordGraph() {
+    protected void setWordGraph() {
         this.wordGraph = board.getWordGraph();
     }
 
@@ -233,7 +172,7 @@ public class BoardTile {
     /**
      * Sets the score value of this tile based on the letter it contains.
      */
-    public void setScoreVal(Character letter) {
+    protected void setScoreVal(Character letter) {
 
         if (letter == null) {
             scoreValue = 0;
@@ -258,14 +197,17 @@ public class BoardTile {
         scoreValue = letterVal * letterMult;
     }
 
-    public void setBlank(boolean isBlank) {
-        this.isBlank = isBlank;
+    /**
+     * Sets the blank status of this tile.
+     */
+    public void setBlank() {
+        this.isBlank = true;
     }
 
     /**
      * Sets this tile to be playable.
      */
-    public void setPlayableTile() {
+    protected void setPlayableTile() {
         playableTile = true;
     }
 
@@ -392,6 +334,10 @@ public class BoardTile {
         return left;
     }
 
+    /**
+     * Determines if this tile is a blank tile.
+     * @return boolean
+     */
     public boolean isBlank() {
         return isBlank;
     }
@@ -440,6 +386,12 @@ public class BoardTile {
         }
     }
 
+    /**
+     * Compares this BoardTile to another object for equality.
+     * Two BoardTiles are considered equal if their coordinates are the same.
+     * @param obj The object to compare with this BoardTile.
+     * @return true if the objects are equal, false otherwise.
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -452,6 +404,11 @@ public class BoardTile {
         return Objects.equals(this.coordinate, that.coordinate);
     }
 
+    /**
+     * Returns a hash code value for the BoardTile.
+     * The hash code is based on the tile's coordinate.
+     * @return a hash code value for this object.
+     */
     @Override
     public int hashCode() {
 //        return Objects.hash(letter, wordMult, letterMult);

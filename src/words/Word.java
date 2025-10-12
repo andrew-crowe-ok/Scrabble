@@ -30,7 +30,9 @@ public class Word {
     private final ArrayList<WordGraphNode> nodePointers = new ArrayList<>();
 
     // Constructor
-    public Word(Board board, Character[] word, Coordinate begin, Coordinate end) {
+    public Word
+    (Board board, Character[] word, Coordinate begin, Coordinate end)
+    {
         length = word.length;
         this.word = word;
         this.begin = begin;
@@ -122,6 +124,10 @@ public class Word {
         return orientation;
     }
 
+    /**
+     * Returns the score value of this word.
+     * @return integer
+     */
     public int getScoreVal() {
         return this.scoreVal;
     }
@@ -144,10 +150,20 @@ public class Word {
         if (validWord) board.setPlayableTiles(this);
     }
 
+    /**
+     * Sets the score value for this word.
+     * @param scoreVal The integer score to set.
+     */
     public void setScoreVal(int scoreVal) {
         this.scoreVal = scoreVal;
     }
 
+    /**
+     * Compares this Word to another object for equality.
+     * Two Words are considered equal if they have the same beginning and ending coordinates.
+     * @param obj The object to compare with this Word.
+     * @return true if the objects are equal, false otherwise.
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -158,6 +174,11 @@ public class Word {
                 Objects.equals(this.end, that.end);
     }
 
+    /**
+     * Returns a hash code value for the Word.
+     * The hash code is based on the beginning and ending coordinates.
+     * @return a hash code value for this object.
+     */
     @Override
     public int hashCode() {
         return Objects.hash(begin, end);

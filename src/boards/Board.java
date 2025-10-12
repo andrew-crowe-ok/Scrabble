@@ -159,7 +159,7 @@ public class Board {
                     char letter = t.charAt(0);
 
                     if (Character.isUpperCase(letter)) {
-                        node.setBlank(true);
+                        node.setBlank();
                     }
                     node.setCharacter(letter);
                 }
@@ -276,7 +276,7 @@ public class Board {
                     char letter = t.charAt(0);
 
                     if (Character.isUpperCase(letter)) {
-                        node.setBlank(true);
+                        node.setBlank();
                     }
                     node.setCharacter(letter);
                 }

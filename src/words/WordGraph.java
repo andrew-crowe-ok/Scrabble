@@ -53,6 +53,11 @@ public class WordGraph {
         this.setAllAdjacents();
     }
 
+    /**
+     * Populates this graph's word lists from another WordGraph.
+     * Used to deep copy word objects during graph cloning.
+     * @param other The WordGraph to copy words from.
+     */
     public void populateWordsFrom(WordGraph other) {
         for (Word word : other.allWords) {
             this.allWords.add(new Word(word, this.board));
@@ -307,6 +312,10 @@ public class WordGraph {
         return null;
     }
 
+    /**
+     * Removes words from a list that are partial segments of other, longer words.
+     * @param validWords The list of words to process.
+     */
     public void removePartialWords(ArrayList<Word> validWords) {
 
         Iterator<Word> word = validWords.iterator();

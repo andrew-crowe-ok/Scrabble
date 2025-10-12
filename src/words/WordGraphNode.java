@@ -74,7 +74,7 @@ public class WordGraphNode {
      * @param board the Board whose WordGraph this node belongs to
      * @param graph the WordGraph this node belongs to
      */
-    public void setAdjacents(Board board, WordGraph graph) {
+    protected void setAdjacents(Board board, WordGraph graph) {
 
         Coordinate upCoord =
                 board.getCoordinate(new Pair<>(coordinate.x(), coordinate.y() + 1));
@@ -102,14 +102,14 @@ public class WordGraphNode {
     /**
      * Switches whether this node is the end of a word
      */
-    public void toggleEndOfWord() {
+    protected void toggleEndOfWord() {
         endOfWord = !endOfWord;
     }
 
     /**
      * Switches whether this node is the start of a word
      */
-    public void toggleStartOfWord() {
+    protected void toggleStartOfWord() {
         startOfWord = !endOfWord;
     }
 
@@ -117,7 +117,7 @@ public class WordGraphNode {
      * Sets the letter associated with this node
      * @param letter character
      */
-    public void setLetter(Character letter) {
+    protected void setLetter(Character letter) {
         this.letter = letter;
     }
 
@@ -165,7 +165,7 @@ public class WordGraphNode {
      * Adds a new Word to the list of Words that this node belongs to.
      * @param word Word object
      */
-    public void partOfWord(Word word) {
+    protected void partOfWord(Word word) {
         partOfWords.add(word);
     }
 

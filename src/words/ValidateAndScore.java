@@ -42,7 +42,7 @@ public class ValidateAndScore {
 //        Scanner scanner = new Scanner(System.in);
 //        String line;
 //        String file = scanner.nextLine();
-        dict = new DictionaryLoader("sowpods.txt");
+//        dict = new DictionaryLoader(args[0]);
 
         ValidateAndScore myProgram = new ValidateAndScore();
 //        loadDictionary();
@@ -206,7 +206,13 @@ public class ValidateAndScore {
         return null;
     }
 
-    public List<String> readConfig(int dimension) throws IOException {
+    /**
+     * Reads a board layout configuration from a file based on board dimension.
+     * @param dimension The dimension of the board (e.g., 7, 15, 21).
+     * @return A List of strings representing the board layout.
+     * @throws IOException if the configuration file cannot be read.
+     */
+    protected List<String> readConfig(int dimension) throws IOException {
 
         BoardLoader loader = new BoardLoader();
         List<String> fileArray;
@@ -224,7 +230,13 @@ public class ValidateAndScore {
         return fileArray;
     }
 
-    public void copyBoardLetters(Board copyTo, Board copyFrom, int dimension) {
+    /**
+     * Copies the letters and tile properties from one board to another.
+     * @param copyTo The board to copy the configuration to.
+     * @param copyFrom The board to copy the configuration from.
+     * @param dimension The dimension of the boards.
+     */
+    protected void copyBoardLetters(Board copyTo, Board copyFrom, int dimension) {
         for (int i = 0; i < dimension; i++) {
             for (int j = 0; j < dimension; j++) {
 
@@ -239,7 +251,7 @@ public class ValidateAndScore {
                 if (!fromTile.isEmptyTile()) {
 
                     if (fromTile.isBlank()) {
-                        toTile.setBlank(true);
+                        toTile.setBlank();
                     }
 
                     toTile.setCharacter(fromTile.getLetter());
@@ -256,7 +268,14 @@ public class ValidateAndScore {
         }
     }
 
-    public int calculateScore
+    /**
+     * Calculates the total score for a move based on the new words formed.
+     * @param origBoard The board state before the move.
+     * @param resultBoard The board state after the move.
+     * @param lettersPlayed The word formed by the newly placed tiles.
+     * @return The integer score value of the move.
+     */
+    protected int calculateScore
             (Board origBoard, Board resultBoard, Word lettersPlayed) {
 
         int totalScore = 0;

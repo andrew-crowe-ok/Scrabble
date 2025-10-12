@@ -30,8 +30,8 @@ public class WordSolver {
      */
     public static void main(String[] args) throws IOException {
 
-        dict = new DictionaryLoader("sowpods.txt");
-//        dict = new DictionaryLoader(args[0]);
+//        dict = new DictionaryLoader("sowpods.txt");
+        dict = new DictionaryLoader(args[0]);
 
         WordSolver solver = new WordSolver();
 
@@ -95,7 +95,6 @@ public class WordSolver {
                 System.out.println("\nInput board:");
                 originalBoard.printBoard();
 
-//                String trayString = tray.toString();
                 System.out.println("Tray: " + line);
 
                 findBestMove(originalBoard, resultBoard, tray);
@@ -531,7 +530,6 @@ public class WordSolver {
         }
     }
 
-    // Vertical crosschecks of a horizontal play
     private HashMap<BoardTile,Set<Character>>
     getVertCrossCheckSets(ArrayList<BoardTile> ts)
     {
@@ -582,7 +580,6 @@ public class WordSolver {
         return crossCheckSets;
     }
 
-    // Horizontal crosschecks of a vertical play
     private HashMap<BoardTile,Set<Character>>
     getHorizCrossCheckSets(ArrayList<BoardTile> ts)
     {

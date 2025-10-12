@@ -50,6 +50,11 @@ public class DictionaryLoader {
         }
     }
 
+    /**
+     * Returns the score value for a given letter.
+     * @param letter The character whose value is to be determined.
+     * @return The integer score value of the letter.
+     */
     public int getLetterValue(Character letter) {
         if (letter == null) return 0;
 
@@ -84,10 +89,19 @@ public class DictionaryLoader {
         return dictionaryTrie.search(word.toUpperCase());
     }
 
+    /**
+     * Finds the TrieNode corresponding to the end of a given string.
+     * @param prefix The string to search for in the trie.
+     * @return The TrieNode at the end of the string, or null if not found.
+     */
     public TrieNode findNode(String prefix) {
         return dictionaryTrie.findNode(prefix);
     }
 
+    /**
+     * Returns the root node of the dictionary trie.
+     * @return The root TrieNode.
+     */
     public TrieNode getTrieRoot() {
         return dictionaryTrie.getRoot();
     }
