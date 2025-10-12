@@ -50,15 +50,17 @@ public class WordGraph {
 
         this.root = this.vertices.get(newBoard.getCenter().getCoordinate());
 
+        this.setAllAdjacents();
+    }
+
+    public void populateWordsFrom(WordGraph other) {
         for (Word word : other.allWords) {
-            this.allWords.add(new Word(word, newBoard));
+            this.allWords.add(new Word(word, this.board));
         }
 
         for (Word word : other.allValidWords) {
-            this.allValidWords.add(new Word(word, newBoard));
+            this.allValidWords.add(new Word(word, this.board));
         }
-
-        this.setAllAdjacents();
     }
 
     /**
@@ -107,6 +109,16 @@ public class WordGraph {
             }
             else {
                 vertex = vertices.get(xy);
+            }
+
+            BoardTile tile = vertex.getBoardTile();
+
+            if (tile.isEmptyTile()) {
+
+                Character c = word.getCharArray()[i];
+
+                vertex.setLetter(c);
+                tile.setCharacter(Character.toLowerCase(c));
             }
 
             // Add this Word to the list of Words that

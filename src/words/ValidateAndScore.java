@@ -42,7 +42,7 @@ public class ValidateAndScore {
 //        Scanner scanner = new Scanner(System.in);
 //        String line;
 //        String file = scanner.nextLine();
-        dict = new DictionaryLoader(args[0]);
+        dict = new DictionaryLoader("sowpods.txt");
 
         ValidateAndScore myProgram = new ValidateAndScore();
 //        loadDictionary();
@@ -237,6 +237,11 @@ public class ValidateAndScore {
                 BoardTile fromTile = copyFrom.boardTileAt(fromCoord);
 
                 if (!fromTile.isEmptyTile()) {
+
+                    if (fromTile.isBlank()) {
+                        toTile.setBlank(true);
+                    }
+
                     toTile.setCharacter(fromTile.getLetter());
                 }
 
@@ -254,128 +259,58 @@ public class ValidateAndScore {
     public int calculateScore
             (Board origBoard, Board resultBoard, Word lettersPlayed) {
 
-        int score = 0;
-        if (lettersPlayed.getLength() > 6) score = 50;
-
-        ArrayList<BoardTile> scoringTiles = new ArrayList<>();
-        ArrayList<BoardTile> newTiles = new ArrayList<>();
+        int totalScore = 0;
 
         ArrayList<Word> newWords = new ArrayList<>();
         ArrayList<Word> origWords = origBoard.getAllWords();
-        ArrayList<Word> resultWords = resultBoard.getAllValidWords();
-
-        ArrayList<Word> wordsToDouble = new ArrayList<>();
-        ArrayList<Word> wordsToTriple = new ArrayList<>();
-        ArrayList<BoardTile> lettersToDouble = new ArrayList<>();
-        ArrayList<BoardTile> lettersToTriple = new ArrayList<>();
-
-//        for (Word word : origWords) {
-//            if (!resultWords.contains(word)) {
-//                resultWords.add(word);
-//            }
-//        }
-
-
-        // Identifying all words that should be scored
         for (Word word : resultBoard.getAllWords()) {
-//System.out.println("DEBUG>> original board contains " + word.getString() + ": " + origWords.contains(word));
-            if (!origWords.contains(word)) newWords.add(word);
-        }
-        //resultBoard.getWordGraph().removePartialWords(resultBoard.getAllWords());
-//System.out.println("DEBUG>> ");
-//resultBoard.printAllWords(resultBoard.getAllWords());
-
-        // Identifying all tiles that should be scored
-//        for (Word word : newWords) {
-//
-//            ArrayList<WordGraphNode> nodes = word.getNodePointers();
-//
-//            for (WordGraphNode node : nodes) {
-//                BoardTile tile = node.getBoardTile();
-//                if (!scoringTiles.contains(tile)) scoringTiles.add(tile);
-//            }
-//        }
-
-        // Identifying the new BoardTiles
-        for (WordGraphNode node : lettersPlayed.getNodePointers()) {
-            newTiles.add(node.getBoardTile());
-//            scoringTiles.remove(node.getBoardTile());
-        }
-
-
-//System.out.println("DEBUG>>|");
-//
-//System.out.println("       | lettersPlayed " +
-//        lettersPlayed.getNodePointers().getFirst().getBoardTile().getBoard() + " " +
-//        lettersPlayed.getNodePointers().getFirst().getGraph() +
-//        "\n       | newTiles " +
-//        newTiles.getFirst().getBoard() + " " +
-//        newTiles.getFirst().getBoard().getWordGraph());
-
-//System.out.println("       | lettersPlayed nodePointer(2): " + lettersPlayed.getNodePointers().get(2));
-
-        Set<Word> newSet = new HashSet<>(newWords);
-
-        // Identifying multipliers
-        for (BoardTile tile : newTiles) {
-
-//System.out.println("       | Accessing " + tile.getWordGraphNode() + " at " + tile.getCoordinate());
-/*
-            if (tile.getLetterMult() == 2) {
-                lettersToDouble.add(tile);
-            }
-            else if (tile.getLetterMult() == 3) lettersToTriple.add(tile);
-
- */
-            if (tile.getWordMult() == 2) {
-                wordsToDouble.addAll(tile.getWordGraphNode().getPartOfWords());
-            }
-            else if (tile.getWordMult() == 3) {
-                wordsToTriple.addAll(tile.getWordGraphNode().getPartOfWords());
+            if (!origWords.contains(word)) {
+                newWords.add(word);
             }
         }
 
-        // Calculating score
-        for (Word word : newSet) {
+        ArrayList<BoardTile> newTiles
+                = getNewTiles(origBoard, resultBoard, origBoard.getDimension());
 
+        if (newTiles == null) {
+            newTiles = new ArrayList<>();
+        }
+
+        for (Word word : newWords) {
             int wordScore = 0;
-
-//System.out.println("DEBUG>> " + word.getString());
+            int wordMultiplier = 1;
 
             for (WordGraphNode node : word.getNodePointers()) {
-//System.out.println("        char " + node.getLetter() + " LM:" + node.getBoardTile().getLetterMult() + " WM:" + node.getBoardTile().getWordMult());
                 BoardTile tile = node.getBoardTile();
 
-                wordScore += (tile.getScoreValue() * tile.getLetterMult());
-//System.out.println("        wordScore: " + wordScore);
-//System.out.println("        score: " + score);
+//                System.out.println("DEBUG>>  SCORE: Tile at " + tile.getCoordinate() +
+//                " has letter '" + node.getLetter() + "'. isBlank() = " + tile.isBlank());
 
-                tile.setLetterMult(1);
-                tile.setWordMult(1);
+                int letterValue = dict.getLetterValue(node.getLetter());
+
+                if (tile.isBlank()) {
+                    letterValue = 0;
+                }
+
+                if (newTiles.contains(tile)) {
+                    wordScore += (letterValue * tile.getLetterMult());
+                } else {
+                    wordScore += letterValue;
+                }
+
+                if (newTiles.contains(tile)) {
+                    wordMultiplier *= tile.getWordMult();
+                }
             }
 
-            if (wordsToDouble.contains(word) && wordsToTriple.contains(word)) {
-                score += (wordScore * 6);
-//                System.out.println("        cond1");
-//                System.out.println("        score: " + score);
-            }
-            else if (wordsToDouble.contains(word)) {
-                score += (wordScore * 2);
-//                System.out.println("        cond2");
-//                System.out.println("        score: " + score);
-            }
-            else if (wordsToTriple.contains(word)) {
-                score += (wordScore * 3);
-//                System.out.println("        cond3");
-//                System.out.println("        score: " + score);
-            }
-            else {
-                score += wordScore;
-//                System.out.println("        cond4");
-//                System.out.println("        score: " + score);
-            }
+            totalScore += (wordScore * wordMultiplier);
         }
-        return score;
+
+        if (lettersPlayed.getLength() == 7) {
+            totalScore += 50;
+        }
+
+        return totalScore;
     }
 
     /**

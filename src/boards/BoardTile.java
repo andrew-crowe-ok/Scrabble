@@ -19,6 +19,7 @@ public class BoardTile {
     private boolean edgeTile;
     private boolean playableTile;
     private boolean emptyTile;
+    private boolean isBlank = false;
 
     private Character letter = null;
 
@@ -45,7 +46,7 @@ public class BoardTile {
               int letterMult, Coordinate coordinate) {
         this.wordMult = wordMult;
         this.letterMult = letterMult;
-        this.scoreValue = letterMult * -1;  // needs work
+        this.scoreValue = 0;
         this.coordinate = coordinate;
         this.emptyTile = true;
         this.board = board;
@@ -53,28 +54,47 @@ public class BoardTile {
         x = coordinate.x();
         y = coordinate.y();
         int edge = coordinate.boardSize();
-        
-        if (x == 1) {
+
+        if (x == 1 || x == edge || y == 1 || y == edge) {
+
             edgeTile = true;
             playableTile = false;
-            left = null;
+
+            if (x == 1) {
+                left = null;
+            }
+            if (x == edge) {
+                right = null;
+            }
+            if (y == 1) {
+                down = null;
+            }
+            if (y == edge) {
+                up = null;
+            }
         }
-        else if (x == edge) {
-            edgeTile = true;
-            playableTile = false;
-            right = null;
-        }
-        
-        if (y == 1) {
-            edgeTile = true;
-            playableTile = false;
-            down = null;
-        }
-        else if (y == edge) {
-            edgeTile = true;
-            playableTile = false;
-            up = null;
-        }
+
+//        if (x == 1) {
+//            edgeTile = true;
+//            playableTile = false;
+//            left = null;
+//        }
+//        else if (x == edge) {
+//            edgeTile = true;
+//            playableTile = false;
+//            right = null;
+//        }
+//
+//        if (y == 1) {
+//            edgeTile = true;
+//            playableTile = false;
+//            down = null;
+//        }
+//        else if (y == edge) {
+//            edgeTile = true;
+//            playableTile = false;
+//            up = null;
+//        }
     }
 
     //Copy constructor
@@ -83,15 +103,14 @@ public class BoardTile {
     {
         this.edgeTile = other.edgeTile;
         this.playableTile = other.playableTile;
-        this.emptyTile = other.emptyTile;
-        this.letter = other.letter;
+        this.isBlank = other.isBlank;
         this.wordMult = other.wordMult;
         this.letterMult = other.letterMult;
-        this.scoreValue = other.scoreValue;
         this.board = newBoard;
         this.x = other.x;
         this.y = other.y;
         this.coordinate = newCoordinate;
+        setCharacter(other.getLetter());
     }
 
     /**
@@ -105,16 +124,26 @@ public class BoardTile {
 
         int dimension = board.getDimension();
 
+        boolean debug = false;
+
+        if (false) {
+            debug = true;
+            System.out.println("DEBUG>> SetAdj :: " + this.getCoordinate());
+        }
         if (x > 1) {
+            if (debug) System.out.println("DEBUG>>   setLeft");
             setLeft();
         }
         if (x < dimension) {
+            if (debug) System.out.println("DEBUG>>   setRight");
             setRight();
         }
         if (y > 1) {
+            if (debug) System.out.println("DEBUG>>   setDown");
             setDown();
         }
         if (y < dimension) {
+            if (debug) System.out.println("DEBUG>>   setUp");
             setUp();
         }
     }
@@ -195,9 +224,10 @@ public class BoardTile {
      * @param letter character
      */
     public void setCharacter(Character letter) {
+
         this.letter = letter;
         setScoreVal(letter);
-        emptyTile = false;
+        this.emptyTile = (letter == null);
     }
 
     /**
@@ -205,16 +235,31 @@ public class BoardTile {
      */
     public void setScoreVal(Character letter) {
 
-        switch (letter) {
-            case '*' -> scoreValue = 0;
-            case 'e','a','i','o','n','r','t','l','s','u' -> scoreValue = 1;
-            case 'd','g' -> scoreValue = 2;
-            case 'b','c','m','p' -> scoreValue = 3;
-            case 'f','h','v','w','y' -> scoreValue = 4;
-            case 'k' -> scoreValue = 5;
-            case 'j','x' -> scoreValue = 8;
-            case 'q','z' -> scoreValue = 10;
+        if (letter == null) {
+            scoreValue = 0;
+            return;
         }
+
+        int letterVal = 0;
+
+        char lowerCaseLetter = Character.toLowerCase(letter);
+
+        switch (lowerCaseLetter) {
+            case '*' -> letterVal = 0;
+            case 'e','a','i','o','n','r','t','l','s','u' -> letterVal = 1;
+            case 'd','g' -> letterVal = 2;
+            case 'b','c','m','p' -> letterVal = 3;
+            case 'f','h','v','w','y' -> letterVal = 4;
+            case 'k' -> letterVal = 5;
+            case 'j','x' -> letterVal = 8;
+            case 'q','z' -> letterVal = 10;
+        }
+
+        scoreValue = letterVal * letterMult;
+    }
+
+    public void setBlank(boolean isBlank) {
+        this.isBlank = isBlank;
     }
 
     /**
@@ -347,6 +392,10 @@ public class BoardTile {
         return left;
     }
 
+    public boolean isBlank() {
+        return isBlank;
+    }
+
     /**
      * Determines if this tile exists on the edge of the board.
      * @return boolean
@@ -397,14 +446,16 @@ public class BoardTile {
         if (obj == null || getClass() != obj.getClass()) return false;
         var that = (BoardTile) obj;
 
-        return Objects.equals(this.letter, that.letter) &&
-                Objects.equals(this.wordMult, that.wordMult) &&
-                Objects.equals(this.letterMult, that.letterMult);
+//        return Objects.equals(this.letter, that.letter) &&
+//                Objects.equals(this.wordMult, that.wordMult) &&
+//                Objects.equals(this.letterMult, that.letterMult);
+        return Objects.equals(this.coordinate, that.coordinate);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(letter, wordMult, letterMult);
+//        return Objects.hash(letter, wordMult, letterMult);
+        return Objects.hash(coordinate);
     }
 
     private void setUp() {

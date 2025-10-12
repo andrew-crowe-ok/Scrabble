@@ -10,7 +10,6 @@ package boards;
 
 import javafx.util.Pair;
 import words.*;
-import words.ValidateAndScore;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -156,8 +155,13 @@ public class Board {
                         new BoardTile(this, wordMult,
                                 letterMult, coordinate);
 
-                if (Pattern.matches("\\w", t)) {
-                    node.setCharacter(t.charAt(0));
+                if (Pattern.matches("[a-zA-Z]", t) && t.length() == 1) {
+                    char letter = t.charAt(0);
+
+                    if (Character.isUpperCase(letter)) {
+                        node.setBlank(true);
+                    }
+                    node.setCharacter(letter);
                 }
 
                 // ADD BOARDTILE TO HASH MAP THAT USES COORDINATE OBJECT AS A KEY
@@ -268,8 +272,13 @@ public class Board {
                         new BoardTile(this, wordMult,
                                 letterMult, coordinate);
 
-                if (Pattern.matches("\\w", t)) {
-                    node.setCharacter(t.charAt(0));
+                if (Pattern.matches("[a-zA-Z]", t) && t.length() == 1) {
+                    char letter = t.charAt(0);
+
+                    if (Character.isUpperCase(letter)) {
+                        node.setBlank(true);
+                    }
+                    node.setCharacter(letter);
                 }
 
                 // ADD BOARDTILE TO HASH MAP THAT USES COORDINATE OBJECT AS A KEY
@@ -361,6 +370,7 @@ public class Board {
 
         this.setAllAdjacents();
         this.wordGraph = new WordGraph(other.wordGraph, this);
+        this.wordGraph.populateWordsFrom(other.wordGraph);
         this.linkTilesToGraphNodes();
     }
 
