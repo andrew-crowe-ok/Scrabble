@@ -1,0 +1,59 @@
+This document is a companion to the object design diagram and the readme that explains more about how the code is structured.
+
+-----------------------------------------------------------------
+OBJECT DESIGN DIAGRAM
+
+MAIN CONTROL LOOP
+
+This represents either ValidateAndScore.java or WordSolver.java, depending on which program is being run. In either case, the classes control the high level flow of the program. They are the entry points to their respective programs and loop indefinitely  so long as they receive valid input. Two major objects are instantiated here: the dictionary and the board.
+
+
+DICTIONARY LOADER
+
+This class is responsible for reading the external dictionary file provided to it and creating a data structure to store the dictionary.
+
+
+TRIE
+
+The tree data structure that contains the dictionary. It is a standard retrieval tree or, "trie."
+
+
+BOARD
+
+This class is the heart of the program. It instantiates all other major program components aside from the dictionary and coordinates the flow of data between them. Legal plays are determined by comparing board states. The board is "physically" represented by a 2D array - a List of Lists of BoardTile objects. Each inner List represents one row of the board.
+
+
+BOARD TILE
+
+This object represents a single position on the board. It tracks whether or not it is empty, its letter/word multiplier value, the value of any letter placed on it, and its adjacent tiles.
+
+
+WORD GRAPH
+
+This object is instantiated by the Board. It is an abstract representation of the portion of the board that contains played tiles. Valid words existing on the board are inserted into the graph and tracked by the coordinates they occupy on the board.
+
+
+GRAPH NODE
+
+This object is a more abstract version of a Board Tile that only exists where tiles have been placed on the board. It tracks adjacent nodes, the word(s) that it belongs to, and whether it is the beginning or end of a word. Graph Nodes are linked to their respective Board Tiles and vice versa, allowing the two objects to share information between them. They share a single Coordinate object.
+
+
+WORD
+
+This object contains information about words. It stores their position on the board, their score value, and an array of Graph Nodes containing the letters that constitute the word.
+
+
+-----------------------------------------------------------------
+WORD-SOLVING ALGORITHM
+
+I based my algorithm entirely on the one presented in the 1988 paper "The World's Fastest Scrabble Program" by Appel and Jacobson. As mentioned in the readme, my version of the algorithm contains a lot of flaws. However, I verified through testing that it does perform recursive, brute force move generation as intended and chooses a play in a reasonable amount of time (<2 seconds) thanks to crosschecks and pruning.
+
+My algorithm identifies every anchor tile on the board, then performs crosschecks in each direction to quickly eliminate letters that cannot be used to form a valid play. Then it iterates through every anchor tile and uses recursive backtracking to create a list of every legal play from each anchor. It utilizes the pre-computed crosscheck sets to prune unviable paths of recursion through the dictionary trie and maintain a reasonable running time. The list of legal plays is then scored and the play with the highest score is chosen and placed on the board. 
+
+
+-----------------------------------------------------------------
+COMMENTS
+
+This project has been an enjoyable and educational process for me. It is the largest program I have ever written and has exposed me to a wide variety of challenges to overcome. Unfortunately I was not able to fully complete the project but I finished most of it and what I imagine to be the most difficult parts. 
+
+Part of the learning process is critiquing one's work and there are a couple of things in particular about my work on this project that I think I could have done better. My coordinate system, where the coordinates are objects, is likely overly complex. Similarly, I believe that my system of having a Board and Word Graph, each of which is composed of smaller Board Tile and Graph Node objects, is probably overwrought and introduces unnecessary complexity and bug/crash risks. With experience and better design planning, I will create safer, cleaner code. I look forward to returning to this as a personal project in the future. 
