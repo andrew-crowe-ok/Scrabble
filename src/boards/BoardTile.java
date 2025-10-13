@@ -73,28 +73,6 @@ public class BoardTile {
                 up = null;
             }
         }
-
-//        if (x == 1) {
-//            edgeTile = true;
-//            playableTile = false;
-//            left = null;
-//        }
-//        else if (x == edge) {
-//            edgeTile = true;
-//            playableTile = false;
-//            right = null;
-//        }
-//
-//        if (y == 1) {
-//            edgeTile = true;
-//            playableTile = false;
-//            down = null;
-//        }
-//        else if (y == edge) {
-//            edgeTile = true;
-//            playableTile = false;
-//            up = null;
-//        }
     }
 
     //Copy constructor

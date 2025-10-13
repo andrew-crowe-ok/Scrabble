@@ -1,3 +1,3 @@
 Manifest-Version: 1.0
-Main-Class: words.WordSolver
+Main-Class: words.Scrabble
 
