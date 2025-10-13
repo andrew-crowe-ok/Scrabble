@@ -20,10 +20,6 @@ import java.util.stream.Collectors;
 public class ValidateAndScore {
 
     public static DictionaryLoader dict;
-//    public static DictionaryLoader animalDict;
-//    public static DictionaryLoader enableDict;
-//    public static DictionaryLoader sowpodsDict;
-//    public static DictionaryLoader twl06Dict;
 
     private static final String BLANK_BOARD_7_PATH = "/blankBoard7.txt";
     private static final String BLANK_BOARD_15_PATH = "/blankBoard15.txt";
@@ -39,13 +35,7 @@ public class ValidateAndScore {
      */
     public static void main(String[] args) throws IOException {
 
-//        Scanner scanner = new Scanner(System.in);
-//        String line;
-//        String file = scanner.nextLine();
-//        dict = new DictionaryLoader(args[0]);
-
         ValidateAndScore myProgram = new ValidateAndScore();
-//        loadDictionary();
         myProgram.start();
     }
 
@@ -54,7 +44,6 @@ public class ValidateAndScore {
      * @throws IOException for reading input file
      */
     public void start() throws IOException {
-//        Scanner scanner = new Scanner(System.in);
         Board testInputBoard;
         Board originalBoard;
         Board resultBoard;
@@ -88,11 +77,6 @@ public class ValidateAndScore {
                 testInputBoard = new Board(br, resultDimension);
                 copyBoardLetters(resultBoard, testInputBoard, resultDimension);
                 boardSetup(resultBoard);
-
-//                System.out.println(
-//                          "\nDEBUG>>     TEST: " + testInputBoard
-//                        + "\n      | ORIGINAL: " + originalBoard
-//                        + "\n      |   RESULT: " + resultBoard);
 
                 // If board sizes do not match
                 if (origDimension != resultDimension) {
@@ -302,9 +286,6 @@ public class ValidateAndScore {
             for (WordGraphNode node : word.getNodePointers()) {
                 BoardTile tile = node.getBoardTile();
 
-//                System.out.println("DEBUG>>  SCORE: Tile at " + tile.getCoordinate() +
-//                " has letter '" + node.getLetter() + "'. isBlank() = " + tile.isBlank());
-
                 int letterValue = dict.getLetterValue(node.getLetter());
 
                 if (tile.isBlank()) {
@@ -332,17 +313,6 @@ public class ValidateAndScore {
         return totalScore;
     }
 
-    /**
-     * Loads game dictionaries
-     */
-    public static void loadDictionary() {
-//        animalDict = new DictionaryLoader("animals.txt");
-        dict = new DictionaryLoader("dictionary.txt");
-//        enableDict = new DictionaryLoader("enable.txt");
-//        sowpodsDict = new DictionaryLoader("sowpods.txt");
-//        twl06Dict = new DictionaryLoader("twl06.txt");
-    }
-
     private ArrayList<BoardTile> getNewTiles
             (Board originalBoard, Board resultBoard, int dimension) {
 
@@ -365,7 +335,6 @@ public class ValidateAndScore {
                 if (firstTileEmpty && !secondTileEmpty) {
                     BoardTile tile = resultBoard.boardTileAt(currentCoord);
                     newTiles.add(tile);
-                    //node.notNew();
                 }
             }
         }
@@ -406,12 +375,9 @@ public class ValidateAndScore {
         Word lettersPlayed = boardTilesToWord(lettersTiles);
         resultBoard.getWordGraph().insert(lettersTiles, lettersPlayed);
 
-//      System.out.println("DEBUG VAS.outputResults " + lettersPlayed.getString());
-
         StringBuilder output = new StringBuilder("play is ");
 
         lettersPlayed.setValidWord();
-//        originalBoard.legalMove(lettersPlayed);
 
         // OUTPUT THE NEW WORD
         for (int i = 0; i < lettersPlayed.getLength(); i++) {
@@ -435,7 +401,6 @@ public class ValidateAndScore {
             output.append(letter).append(" at ").append(coordinate);
         }
 
-        //System.out.println(bool);
         System.out.println(output);
 
         if (lettersPlayed.isValidWord() || (
@@ -453,19 +418,10 @@ public class ValidateAndScore {
 
 
             System.out.println("score is " + score);
-//            System.out.println("\nDEBUG>> " + "aW size " +
-//                    + originalBoard.getAllWords().size());
-//            System.out.println("\nDEBUG>> original words: " + originalBoard.getAllWords().size());
-//            originalBoard.printAllWords(originalBoard.getAllWords());
-//            System.out.println("\n      | " + "aW size " +
-//                     resultBoard.getAllValidWords().size());
-//            System.out.println("        result words: " + resultBoard.getAllWords().size());
-//            resultBoard.printAllWords(resultBoard.getAllWords());
         }
         else {
             System.out.println("play is not legal");
         }
-//        System.out.println();
     }
 
     private String getIssueString(BoardTile origTile, BoardTile resultTile) {
@@ -496,32 +452,6 @@ public class ValidateAndScore {
 
         return new Word(tiles.getFirst().getBoard(), letters,
             tiles.getFirst().getCoordinate(), tiles.getLast().getCoordinate());
-    }
-
-    @SuppressWarnings("unused")
-    private void testBoardRead() {
-        String boardConfig;
-        Scanner scanner = new Scanner(System.in);
-
-        //boardConfig = scanner.nextLine();
-        boardConfig = "testBoard.txt";
-
-        try {
-            BufferedReader br = new BufferedReader(new FileReader(boardConfig));
-            Board board = new Board(br);
-            board.printBoard();
-        } catch (IOException e) {
-            System.out.println("file not found");
-        }
-    }
-
-    @SuppressWarnings("unused")
-    private Board blankBoard(int dimension) throws IOException {
-
-        String boardConfig = String.format("blankBoard%d.txt", dimension);
-
-        BufferedReader br = new BufferedReader(new FileReader(boardConfig));
-        return new Board(br, dimension);
     }
 
     private static class BoardLoader {

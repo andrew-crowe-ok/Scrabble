@@ -70,9 +70,6 @@ public class Board {
                     node.setCharacter(t.charAt(0));
                 }
 
-                //node.printCoordinate();
-                //node.printTile();
-
                 // adds node to row
                 row.add(node);
             }
@@ -80,13 +77,11 @@ public class Board {
             // adds completed row to the board
             boardRows.add(row);
 
-            //System.out.println();
         }
-//System.out.println("BOARDTILES CREATED");
+
         int center = (dimension/2) + 1;
         centerTile = boardTileAt(getCoordinate(new Pair<>(center,center)));
         centerTile.setPlayableTile();
-//System.out.println("GRAPH CREATED");
         wordGraph = new WordGraph(this, centerTile);
         setAllAdjacents();
         linkTilesToGraphNodes();
@@ -104,7 +99,6 @@ public class Board {
 
             // READING BOARDCONFIG FROM STRING
             line = br.get(i - 1);
-//          System.out.println(line);
             String[] lineOfTiles = line.split(" +");
 
             // Next several lines of code solve an issue
@@ -213,11 +207,9 @@ public class Board {
         String line;
 
         for (int i = 1; i <= dimension; i++) {
-//      System.out.println("i=["+i+"]");
 
             // READING BOARDCONFIG FILE FROM BUFFER
             line = br.readLine();
-//          System.out.println(line);
             String[] lineOfTiles = line.split(" +");
 
             // Next several lines of code solve an issue
@@ -237,12 +229,9 @@ public class Board {
             }
 
 
-//          System.out.println("ROW: " + Arrays.toString(tiles) + " " + tiles.length);
             ArrayList<BoardTile> row = new ArrayList<>();
-//          System.out.println("DIM " + dimension);
             // ITERATES BUFFER ROW BY ROW
             for (int j = 1; j <= dimension; j++) {
-//                System.out.println("int j=["+j+"]");
 
                 int wordMult = 1;
                 int letterMult = 1;
@@ -257,7 +246,6 @@ public class Board {
                 Coordinate coordinate = new Coordinate
                         (xy.getKey(), xy.getValue(), dimension);
                 String t = tiles[j - 1];
-//              System.out.println("str t=[" + t + "]");
 
                 // USES PATTERN MATCHING TO READ TILES IN BOARD
                 // CONFIG FILE AND IDENTIFY THEIR CONTENTS
@@ -291,17 +279,12 @@ public class Board {
                 // OBJECT CAN THEN BE USED TO ACCESS OTHER NECESSARY OBJECTS
                 coordinates.put(xy, coordinate);
 
-                //node.printCoordinate();
-                //node.printTile();
-
                 // ADDS EACH NODE TO THE LIST/ROW IT IS ON
                 row.add(node);
             }
 
             // ADDS EACH ROW OF LENGTH DIMENSION TO THE BOARD
             boardRows.add(row);
-
-//          System.out.println();
         }
 
         // DETERMINES CENTER TILE OF BOARD AND SETS IT TO PLAYABLE
@@ -400,9 +383,7 @@ public class Board {
      */
     public boolean checkPlayableTiles(Word word) {
         ArrayList<WordGraphNode> nodes = word.getNodePointers();
-//        System.out.println("DEBUG Board.checkPlayableTiles:" +
-//            word.getCharArray().length + " getNodePointers:" + nodes.size()
-//            + " : " + this);
+
         if (centerTile.isEmptyTile() &&
             !nodes.contains(centerTile.getWordGraphNode())) {
             return false;
@@ -411,7 +392,6 @@ public class Board {
         for (WordGraphNode node : nodes) {
             BoardTile tile = node.getBoardTile();
             String coord = tile.getCoordinate().toString();
-//            System.out.println("DEBUG>> NODE:"+coord+"CHAR: "+tile.getLetter());
 
             if (tile.isPlayableTile()) {
                 return true;
@@ -446,7 +426,6 @@ public class Board {
      * @param word newly played Word
      */
     public void setPlayableTiles(Word word) {
-//        System.out.println("DEBUG:: Board.setPlayableTiles : " + this);
         ArrayList<WordGraphNode> nodes = word.getNodePointers();
 
         for (WordGraphNode node : nodes) {
@@ -467,15 +446,6 @@ public class Board {
         boolean vw = ValidateAndScore.dict.validWord(word);
         boolean contiguous = contiguous(word);
 
-        // boolean iet = !centerTile.isEmptyTile();
-
-//        System.out.println("DEBUG Board.validateWord : " + this);
-//        System.out.println("\n      " + word.getString() + ": cPT: "
-//                + cpt);
-//        System.out.println("      " + word.getString() + ": vDictW: "
-//                + vw + "\n");
-
-//        System.out.println("DEBUG>> " + word.getString() + " contiguous: " + contiguous);
         return cpt && vw && contiguous;
     }
 
@@ -490,10 +460,8 @@ public class Board {
         BoardTile tile = nodes.getFirst().getBoardTile();
         BoardTile endTile = nodes.getLast().getBoardTile();
 
-//        System.out.println("DEBUG>> first, last :  " + word.getBegin().x()  + ", " + word.getEnd().x());
         if (word.getBegin().y() == word.getEnd().y()) {
             while (tile.right() != endTile && tile.right() != null) {
-//                System.out.println("DEBUG>> rightTile " + tile.right().getLetter());
                 if (tile.right().isEmptyTile()) {
                     return false;
                 }
@@ -555,7 +523,6 @@ public class Board {
     public void printBoard() {
         for (ArrayList<BoardTile> row : boardRows) {
             for (BoardTile tile : row) {
-                //tile.printCoordinate();
                 tile.printTile();
             }
             System.out.print("\n");
@@ -593,7 +560,6 @@ public class Board {
                 if (wordGraph.hasNodeAt(thisCoord)) {
                     boardTileAt(thisCoord).setWordGraph();
                     boardTileAt(thisCoord).linkWordGraphNode();
-                    //boardTileAt(thisCoord).getCoordinate().printCoordinate();
                     boardTileAt(thisCoord).setWordGraph();
                 }
             }
@@ -716,7 +682,6 @@ public class Board {
         if (letters.size() >= 2 &&
             !wordGraph.containsWord(word)) {
             wordGraph.insert(word);
-//            word.setValidWord();
         }
 
         return word;

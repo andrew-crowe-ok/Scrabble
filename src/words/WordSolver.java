@@ -10,10 +10,6 @@ import java.util.*;
 public class WordSolver {
 
     public static DictionaryLoader dict;
-//    public static DictionaryLoader animalDict;
-//    public static DictionaryLoader enableDict;
-//    public static DictionaryLoader sowpodsDict;
-//    public static DictionaryLoader twl06Dict;
 
     private static final String BLANK_BOARD_7_PATH = "/blankBoard7.txt";
     private static final String BLANK_BOARD_15_PATH = "/blankBoard15.txt";
@@ -30,7 +26,6 @@ public class WordSolver {
      */
     public static void main(String[] args) throws IOException {
 
-//        dict = new DictionaryLoader("sowpods.txt");
         dict = new DictionaryLoader(args[0]);
 
         WordSolver solver = new WordSolver();
@@ -118,7 +113,6 @@ public class WordSolver {
         Word highestVertScoreWord = generateVertMoves
                 (origBoard, resultBoard, tray,
                         anchorTiles, horizCrossCheckSets);
-//        System.out.println("DEBUG>> " + highestVertScoreWord.getString());
         int highestVertScore = highestVertScoreWord.getScoreVal();
 
         Word highestHorizScoreWord = generateHorizMoves
@@ -145,8 +139,6 @@ public class WordSolver {
 
         for (BoardTile anchor : ts) {
 
-//            System.out.println("DEBUG>> " + anchor.getCoordinate().toString());
-
             String prefix;
             String suffix;
 
@@ -163,8 +155,6 @@ public class WordSolver {
                 prefix = prefixBuilder.toString();
                 TrieNode triePrefix = dict.findNode(prefix);
 
-//                System.out.println("DEBUG>> VERTICAL PREFIX " + prefix);
-
                 if (triePrefix != null) {
                     extendDown(prefix, triePrefix, anchor, tray,
                         crschks, allValidMoves, resultBoard, true);
@@ -180,8 +170,6 @@ public class WordSolver {
             }
         }
 
-//        System.out.println("DEBUG>> " + allValidMoves.size());
-
         for (Word word : allValidMoves) {
 
             resultBoard = new Board(origBoard);
@@ -190,7 +178,6 @@ public class WordSolver {
             resultBoard.linkTilesToGraphNodes();
 
             int scoreVal = helper.calculateScore(origBoard, resultBoard, word);
-//            System.out.println(word.getString() + " " + scoreVal);
             word.setScoreVal(scoreVal);
 
             if (highestScoreWord == null ||
@@ -200,7 +187,6 @@ public class WordSolver {
             }
         }
 
-//        System.out.println("DEBUG>> HIGHEST SCORE WORD: " + highestScoreWord.getString());
         return highestScoreWord;
     }
 
@@ -268,8 +254,6 @@ public class WordSolver {
     ArrayList<Character> tray, HashMap<BoardTile, Set<Character>> crosschecks,
     ArrayList<Word> allValidMoves, Board board, int limit)
     {
-//        System.out.println("DEBUG>>            findUpParts");
-//        String reversedPrefix = new StringBuilder(prefix).reverse().toString();
         ArrayList<Character> tempTray = new ArrayList<>(tray);
         extendDown(prefix, node, tile, tempTray,
                 crosschecks, allValidMoves, board, false);
@@ -282,9 +266,6 @@ public class WordSolver {
 
                 Character nextLetter = entry.getKey();
                 TrieNode nextNode = entry.getValue();
-
-//                System.out.println("DEBUG>> findUpParts " + nextLetter +
-//                        " " + tray.contains(nextLetter));
 
                 if (tray.contains(nextLetter)) {
 
@@ -333,17 +314,11 @@ public class WordSolver {
     ArrayList<Character> tray, HashMap<BoardTile, Set<Character>> crosschecks,
     ArrayList<Word> allValidMoves, Board board, boolean isAnchored)
     {
-//        System.out.println("DEBUG>> " + word + " EXTENDING DOWN");
-
         if (tile == null) {
-//            System.out.println("DEBUG>> BASE CASE");
             return;
         }
 
-//        System.out.println("DEBUG>> tileIsEmpty " + tile.isEmptyTile());
         if (tile.isEmptyTile()) {
-
-//            System.out.println("DEBUG>> nodeIsEndOfWord " + node.isEndOfWord());
 
             Map<Character, TrieNode> children = node.getChildren();
 
@@ -367,10 +342,6 @@ public class WordSolver {
                             int y = tile.getCoordinate().y();
                             int startY = y + word.length();
 
-//                            System.out.println("        tile(y)=" + y +
-//                                    ", word='" + word + "', length=" + word.length() +
-//                                    ", calculated startY=" + startY);
-
                             if (startY <= board.getDimension()) {
 
                                 Coordinate start =
@@ -380,8 +351,6 @@ public class WordSolver {
                                 Character[] wordtoCharacters
                                         = newWord.chars().mapToObj(c ->
                                         (char) c).toArray(Character[]::new);
-//                        System.out.println("DEBUG>> " + start + " " + end +
-//                                " " + Arrays.toString(wordtoCharacters));
                                 Word validMove = new
                                     Word(board, wordtoCharacters, start, end);
                                 allValidMoves.add(validMove);
@@ -398,10 +367,6 @@ public class WordSolver {
                     }
                 }
             }
-//            if (!word.isEmpty() && !isAnchored) {
-//                extendDown(word, node, tile.down(), tray,
-//                        crosschecks, allValidMoves, board, isAnchored);
-//            }
         }
         else {
 
@@ -447,10 +412,7 @@ public class WordSolver {
     ArrayList<Character> tray, HashMap<BoardTile, Set<Character>> crosschecks,
     ArrayList<Word> allValidMoves, Board board, boolean isAnchored)
     {
-//        System.out.println("DEBUG>> " + word + " EXTENDING RIGHT");
-
         if (tile == null) {
-//            System.out.println("DEBUG>> BASE CASE");
             return;
         }
 
@@ -659,33 +621,22 @@ public class WordSolver {
                         tile.up().isPlayableTile())
                     {
                         anchors.add(tile);
-//                        System.out.println("DEBUG>> UP PLAYABLE" +
-//                                "\n        ANCHOR FOUND AT " +
-//                                tile.getCoordinate().toString());
                     }
                     else if (tile.right() != null &&
                              tile.right().isPlayableTile())
                     {
                         anchors.add(tile);
-//                        System.out.println("DEBUG>> RIGHT PLAYABLE" +
-//                                "\n        ANCHOR FOUND AT " +
-//                                tile.getCoordinate().toString());
                     }
                     else if (tile.down() != null &&
                              tile.down().isPlayableTile())
                     {
                         anchors.add(tile);
-//                        System.out.println("DEBUG>> DOWN PLAYABLE" +
-//                                "\n        ANCHOR FOUND AT " +
-//                                tile.getCoordinate().toString());
+
                     }
                     else if (tile.left() != null &&
                              tile.left().isPlayableTile())
                     {
                         anchors.add(tile);
-//                        System.out.println("DEBUG>> LEFT PLAYABLE" +
-//                                "\n        ANCHOR FOUND AT " +
-//                                tile.getCoordinate().toString());
                     }
                 }
             }

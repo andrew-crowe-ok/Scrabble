@@ -376,9 +376,6 @@ public class BoardTile {
         if (obj == null || getClass() != obj.getClass()) return false;
         var that = (BoardTile) obj;
 
-//        return Objects.equals(this.letter, that.letter) &&
-//                Objects.equals(this.wordMult, that.wordMult) &&
-//                Objects.equals(this.letterMult, that.letterMult);
         return Objects.equals(this.coordinate, that.coordinate);
     }
 
@@ -389,7 +386,6 @@ public class BoardTile {
      */
     @Override
     public int hashCode() {
-//        return Objects.hash(letter, wordMult, letterMult);
         return Objects.hash(coordinate);
     }
 

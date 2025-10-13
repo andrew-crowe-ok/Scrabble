@@ -106,7 +106,6 @@ public class WordGraph {
             if (!vertices.containsKey(xy)) {
                 vertex = new WordGraphNode(board, this, xy);
 
-//System.out.println("       | Node added at " + vertex.getCoordinate());
                 vertex.setLetter(word.getCharArray()[i]);
                 vertex.setAdjacents(board, this);
 
@@ -157,10 +156,6 @@ public class WordGraph {
         setAllAdjacents();
         word.setValidWord();
 
-//        System.out.println("\nDEBUG>> "+ word.getString() +" valid: " + word.isValidWord() + "   board: " + board);
-//        System.out.println("      | vDictW " + ValidateAndScore.sowpodsDict.validWord(word));
-//        System.out.println("      | cPT " + board.checkPlayableTiles(word));
-
         // Since a Word object is required to generate new nodes in
         // the graph and to get correct output of letters played,
         // this code differentiates between valid and non-valid words.
@@ -189,7 +184,6 @@ public class WordGraph {
         // Iterate through each character of the word, create a new
         // node in the WordGraph for each character if a node does
         // not already exist, and assign a Coordinate object to the node.
-//System.out.println("DEBUG>>| BOARD " + board);
         for (int i = 0; i < tiles.size(); i ++) {
             BoardTile tile = tiles.get(i);
             xy = tile.getCoordinate();
@@ -199,7 +193,6 @@ public class WordGraph {
             if (!vertices.containsKey(xy)) {
                 vertex = new WordGraphNode(board, this, xy);
                 vertex.setLetter(tile.getLetter());
-//System.out.println("       | letter " + vertex.getLetter() + /*" and " + vertex +*/ " added to " + board + " " + this + " at " + vertex.getCoordinate());
                 vertex.setAdjacents(board, this);
                 vertices.put(xy, vertex);
             }
@@ -237,11 +230,6 @@ public class WordGraph {
         // WordGraphNodes become aware of all adjacent nodes
         setAllAdjacents();
         word.setValidWord();
-
-
-//        System.out.println("\nDEBUG>> "+ word.getString() +" valid: " + word.isValidWord() + "   board: " + board);
-//        System.out.println("      | vDictW " + ValidateAndScore.sowpodsDict.validWord(word));
-//        System.out.println("      | cPT " + board.checkPlayableTiles(word));
 
 
         // Since a Word object is required to generate new nodes in
@@ -321,8 +309,6 @@ public class WordGraph {
         Iterator<Word> word = validWords.iterator();
         while (word.hasNext()) {
             Word partialWord = word.next();
-//System.out.println("DEBUG>> check for removal " + partialWord.getString());
-//System.out.println("DEBUG>> potential partialWord: " + partialWord.getString() + ": " + partialWord(partialWord, validWords));
             if (partialWord(partialWord, validWords)) {
                 word.remove();
 
@@ -338,18 +324,13 @@ public class WordGraph {
         WordGraphNode end = partialNodes.getLast();
 
         for (Word validWord : validWords) {
-//System.out.println("DEBUG>> " + partialWord.getString() + " == " + validWord.getString() + " : " + (partialWord == validWord) );
             ArrayList<WordGraphNode> validNodes = validWord.getNodePointers();
 
             if (  !( partialWord == validWord ) &&
                    ( validNodes.contains(start) &&
                      validNodes.contains(end) )
             ) {
-
                 return true;
-//                if (validWord.getLength() > word.getLength()) {
-
-//                }
             }
         }
         return false;

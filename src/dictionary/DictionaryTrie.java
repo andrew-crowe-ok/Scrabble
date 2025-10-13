@@ -28,12 +28,11 @@ public class DictionaryTrie {
     protected void insert(String word) {
 
         TrieNode current = root;
+
         for (char ch : word.toCharArray()) {
-            /*
-            Get the current node's children.
-            If the character is not a child,
-            create a new node for it.
-             */
+            // Get the current node's children.
+            // If the character is not a child,
+            // create a new node for it.
             current = current.getChildren().
                     computeIfAbsent(ch, c -> new TrieNode());
         }

@@ -144,9 +144,7 @@ public class Word {
      * Determines if this is a valid word with respect to Scrabble rules.
      */
     public void setValidWord() {
-
         validWord = board.legalMove(this);
-//      if (!validWord) board.getWordGraph().containsInvalidWord();
         if (validWord) board.setPlayableTiles(this);
     }
 
